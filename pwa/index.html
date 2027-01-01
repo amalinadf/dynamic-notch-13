@@ -218,6 +218,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
+    }
+    .mini-art img, .cover-lg img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .eq {
@@ -265,6 +274,7 @@
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
+      position: relative;
     }
     .music-meta {
       flex: 1;
@@ -975,6 +985,7 @@
       title: "Belum ada riwayat lagu",
       artist: "Play lagu dulu biar terdeteksi",
       originUrl: "",
+      coverUrl: "",
       dur: 0,
       elapsed: 0,
       startedAt: 0,
@@ -1111,16 +1122,26 @@
       }
     }
 
+    function safeCoverUrl(mbid) {
+      const id = typeof mbid === "string" ? mbid.trim() : "";
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+        return `https://coverartarchive.org/release/${id}/front-250`;
+      }
+      return "";
+    }
+
     function parseListenEntry(entry, isPlayingNow) {
       const meta = (entry && entry.track_metadata) || {};
       const info = meta.additional_info || {};
+      const mbid = meta.mbid_mapping && meta.mbid_mapping.caa_release_mbid;
       const title = (meta.track_name || "").trim() || "Unknown Track";
       const artist = (meta.artist_name || "").trim() || "Unknown Artist";
       const originUrl = typeof info.origin_url === "string" ? info.origin_url.trim() : "";
+      const coverUrl = safeCoverUrl(mbid);
       const durMs = Number(info.duration_ms);
       const dur = Number.isFinite(durMs) && durMs > 0 ? durMs / 1000 : 0;
       const listenedAt = Number(entry && entry.listened_at) || 0;
-      const key = `${isPlayingNow ? "now" : "last"}|${title}|${artist}|${dur}|${listenedAt}`;
+      const key = `${isPlayingNow ? "now" : "last"}|${title}|${artist}|${dur}|${listenedAt}|${coverUrl}`;
 
       if (key !== lbNow.trackKey) {
         lbNow.trackKey = key;
@@ -1133,6 +1154,7 @@
       lbNow.title = title;
       lbNow.artist = artist;
       lbNow.originUrl = originUrl;
+      lbNow.coverUrl = coverUrl;
       lbNow.dur = dur;
       lbNow.listenedAt = listenedAt;
       lbNow.error = "";
@@ -1190,6 +1212,7 @@
             lbNow.title = "Belum ada riwayat lagu";
             lbNow.artist = `Akun @${lbUsername} belum punya scrobble`;
             lbNow.originUrl = "";
+            lbNow.coverUrl = "";
             lbNow.dur = 0;
             lbNow.elapsed = 0;
             lbNow.listenedAt = 0;
@@ -1254,6 +1277,7 @@
         title: "Belum ada riwayat lagu",
         artist: "Play lagu dulu biar terdeteksi",
         originUrl: "",
+        coverUrl: "",
         dur: 0,
         elapsed: 0,
         startedAt: 0,
@@ -1446,9 +1470,13 @@
       } else if (state.mode === "music") {
         if (usingListenBrainz()) {
           const barColor = lbNow.isPlayingNow ? "#1db954" : "#eb743b";
+          const miniImg = lbNow.coverUrl
+            ? `<img src="${escapeHtml(lbNow.coverUrl)}" alt="" onerror="this.remove()" />`
+            : "";
           compactLayer.innerHTML = `
             <div class="mini-art" style="background:linear-gradient(135deg,#353070,#eb743b);">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              ${miniImg}
             </div>
             <div class="eq ${lbNow.isPlayingNow ? "" : "paused"}">
               <span style="background:${barColor}"></span>
@@ -1500,10 +1528,14 @@
             ? "Offline / Cek user"
             : (isLive ? "● Playing now" : (lbNow.hasTrack ? formatRelative(lbNow.listenedAt) : "Idle"));
 
+          const coverImg = lbNow.coverUrl
+            ? `<img src="${escapeHtml(lbNow.coverUrl)}" alt="" onerror="this.remove()" />`
+            : "";
           expandedLayer.innerHTML = `
             <div class="music-top">
               <div class="cover-lg" style="background:linear-gradient(135deg,#353070 0%,#eb743b 100%);">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                ${coverImg}
               </div>
               <div class="music-meta">
                 <div class="track-title">${escapeHtml(lbNow.title)}</div>
@@ -1873,10 +1905,10 @@
       updateTicks();
     }, 1000);
 
-    // Poll ListenBrainz every 5s when username is set
+    // Poll ListenBrainz every 4s when username is set
     setInterval(() => {
       if (lbUsername) pollListenBrainz();
-    }, 5000);
+    }, 4000);
 
     // Offline Service Worker
     if ("serviceWorker" in navigator) {
