@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DynamicNotch 13 — Interactive Simulator</title>
+<style>
+  :root {
+    --spring: cubic-bezier(0.32, 1.18, 0.48, 1);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif);
+    color: var(--foreground, #f4f4f5);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0;
+  }
+
+  /* iPhone 13 Frame (scaled ~0.72x of 390x844pt logical viewport) */
+  .device-col {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+  }
+
+  .iphone-bezel {
+    width: 300px;
+    height: 604px;
+    border-radius: 46px;
+    padding: 10px;
+    background: linear-gradient(145deg, #2b2d34 0%, #14151a 45%, #23252c 100%);
+    box-shadow:
+      0 22px 48px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+      0 0 0 2px #090a0d;
+    position: relative;
+  }
+
+  /* Side buttons */
+  .btn-mute, .btn-vol-up, .btn-vol-dn, .btn-pwr {
+    position: absolute;
+    background: #23252c;
+    border-radius: 2px;
+  }
+  .btn-mute { left: -3px; top: 106px; width: 3px; height: 22px; }
+  .btn-vol-up { left: -3px; top: 146px; width: 3px; height: 42px; }
+  .btn-vol-dn { left: -3px; top: 198px; width: 3px; height: 42px; }
+  .btn-pwr { right: -3px; top: 162px; width: 3px; height: 64px; }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 36px;
+    overflow: hidden;
+    position: relative;
+    background:
+      radial-gradient(circle at 22% 18%, rgba(86, 62, 180, 0.42), transparent 46%),
+      radial-gradient(circle at 82% 72%, rgba(22, 118, 178, 0.30), transparent 48%),
+      linear-gradient(170deg, #10131e 0%, #090b12 60%, #05060a 100%);
+    color: #fff;
+    user-select: none;
+  }
+
+  /* Ambient accent glow tied to active mode */
+  .ambient-glow {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 160px;
+    border-radius: 50%;
+    filter: blur(46px);
+    opacity: 0.32;
+    pointer-events: none;
+    transition: background 0.45s ease, opacity 0.45s ease;
+    background: #ff4a70;
+  }
+
+  /* Status bar flanking the notch */
+  .status-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.92);
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .status-bar.hidden {
+    opacity: 0;
+  }
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Physical Notch Reference Outline (iPhone 13: 162x32pt -> ~116x23px at 0.72x) */
+  .notch-guide {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 116px;
+    height: 23px;
+    border-radius: 0 0 13px 13px;
+    border: 1.5px dashed rgba(250, 204, 21, 0.92);
+    border-top: none;
+    background: rgba(250, 204, 21, 0.14);
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .notch-guide.visible {
+    opacity: 1;
+  }
+  .sensor-pill {
+    width: 28px;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(250, 204, 21, 0.75);
+  }
+  .sensor-cam {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(250, 204, 21, 0.9);
+  }
+
+  /* Dynamic Notch Container */
+  .notch-anchor {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+
+  /* Concave top ears for liquid hardware blend */
+  .ear {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 auto;
+    pointer-events: none;
+    transition: width 0.38s var(--spring), height 0.38s var(--spring);
+  }
+  .ear path {
+    fill: #000000;
+  }
+  .notch-anchor.expanded .ear {
+    width: 13px;
+    height: 13px;
+  }
+
+  .notch-body {
+    background: #000000;
+    width: 116px;
+    height: 23px;
+    border-radius: 0 0 13px 13px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    transition:
+      width 0.44s var(--spring),
+      height 0.44s var(--spring),
+      border-radius 0.40s var(--ease-out),
+      box-shadow 0.36s ease;
+  }
+  .notch-anchor.expanded .notch-body {
+    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.62);
+  }
+
+  /* Subtle permanent camera lens glint inside notch */
+  .cam-dot {
+    position: absolute;
+    top: 7px;
+    left: calc(50% + 26px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #233c66 0%, #0a1020 55%, #000 100%);
+    border: 0.5px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  /* Compact Wing Layout */
+  .compact-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 12px 0;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+  .compact-layer.active {
+    opacity: 1;
+    transition: opacity 0.24s ease 0.1s;
+  }
+
+  /* Expanded Layout */
+  .expanded-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 26px; /* Clears iPhone 13 physical notch completely! */
+    padding: 8px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.94);
+    transform-origin: top center;
+    transition: opacity 0.16s ease, transform 0.26s var(--ease-out);
+    pointer-events: none;
+  }
+  .expanded-layer.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.25s ease 0.12s, transform 0.38s var(--spring) 0.06s;
+    pointer-events: auto;
+  }
+
+  /* Mini album art & equalizer */
+  .mini-art {
+    width: 17px;
+    height: 17px;
+    border-radius: 5px;
+    flex: 0 0 auto;
+  }
+  .eq {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 13px;
+  }
+  .eq span {
+    width: 2px;
+    border-radius: 99px;
+    background: #ff4a70;
+    animation: eq-bounce 0.9s ease-in-out infinite;
+  }
+  .eq span:nth-child(2) { animation-delay: 0.15s; }
+  .eq span:nth-child(3) { animation-delay: 0.32s; }
+  .eq span:nth-child(4) { animation-delay: 0.48s; }
+  .eq.paused span {
+    animation: none;
+    height: 3px !important;
+  }
+  @keyframes eq-bounce {
+    0%, 100% { height: 3px; }
+    50% { height: 12px; }
+  }
+
+  .wing-text {
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* Expanded Music */
+  .music-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cover-lg {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex: 0 0 auto;
+  }
+  .music-meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .track-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .track-artist {
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.58);
+    margin-top: 1px;
+  }
+  .progress-wrap {
+    margin-top: 10px;
+  }
+  .progress-bar {
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: #ffffff;
+    width: 24%;
+    transition: width 0.25s linear;
+  }
+  .progress-times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    color: rgba(255, 255, 255, 0.52);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .music-ctrls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    margin-top: 6px;
+  }
+  .icon-btn {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 3px 6px;
+    border-radius: 8px;
+    line-height: 1;
+  }
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  /* Expanded Timer & Call */
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .big-clock {
+    font-size: 27px;
+    font-weight: 600;
+    color: #fb923c;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .circle-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+  .circle-btn:active { transform: scale(0.92); }
+
+  /* Mock Home Screen clock & app grid */
+  .lock-clock {
+    text-align: center;
+    margin-top: 158px;
+    pointer-events: none;
+  }
+  .lock-date {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 500;
+  }
+  .lock-time {
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin-top: 2px;
+    background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, 0.72) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    padding: 0 22px;
+    margin-top: 158px;
+  }
+  .app-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .app-sq {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  }
+  .app-lbl {
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.76);
+  }
+
+  .hint-chip {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 10px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .home-indicator {
+    position: absolute;
+    bottom: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 96px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  /* Control Panel (Right column on desktop, stacked on mobile) */
+  .controls {
+    flex: 1 1 280px;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel {
+    background: var(--card, rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    border-radius: var(--radius, 14px);
+    padding: 16px;
+  }
+
+  .panel-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--foreground, #f4f4f5);
+    margin-bottom: 4px;
+  }
+  .panel-sub {
+    font-size: 12px;
+    color: var(--muted-foreground, #a1a1aa);
+    line-height: 1.45;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .mode-btn {
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+    background: var(--secondary, rgba(255, 255, 255, 0.06));
+    color: var(--foreground, #f4f4f5);
+    border-radius: 10px;
+    padding: 9px 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+  .mode-btn:hover {
+    border-color: var(--primary, #3b82f6);
+  }
+  .mode-btn:active {
+    transform: scale(0.96);
+  }
+  .mode-btn.active {
+    background: var(--active-color, #ff4a70);
+    border-color: transparent;
+    color: #09090b;
+    font-weight: 600;
+  }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .action-btn {
+    flex: 1;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+    background: var(--secondary, rgba(255, 255, 255, 0.06));
+    color: var(--foreground, #f4f4f5);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  .action-btn.toggled {
+    background: #facc15;
+    border-color: #facc15;
+    color: #111827;
+  }
+  .action-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .metric {
+    background: var(--secondary, rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.10));
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+  }
+  .metric-k {
+    font-size: 10px;
+    color: var(--muted-foreground, #a1a1aa);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .metric-v {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--foreground, #f4f4f5);
+    margin-top: 2px;
+  }
+
+  .note-list {
+    margin-top: 8px;
+    padding-left: 16px;
+    font-size: 12px;
+    color: var(--muted-foreground, #a1a1aa);
+    line-height: 1.55;
+  }
+  .note-list code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    color: var(--foreground, #f4f4f5);
+    background: var(--secondary, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+  .mode-btn svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .app-sq svg {
+    width: 22px;
+    height: 22px;
+    stroke: #ffffff;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- iPhone 13 Mockup -->
+    <div class="device-col">
+      <div class="iphone-bezel">
+        <div class="btn-mute"></div>
+        <div class="btn-vol-up"></div>
+        <div class="btn-vol-dn"></div>
+        <div class="btn-pwr"></div>
+
+        <div class="screen">
+          <div class="ambient-glow" id="ambientGlow"></div>
+
+          <!-- Status Bar -->
+          <div class="status-bar" id="statusBar">
+            <span>19:06</span>
+            <div class="status-icons">
+              <span>5G</span>
+              <span id="statusBat">82%</span>
+            </div>
+          </div>
+
+          <!-- Physical iPhone 13 Notch Outline Toggle -->
+          <div class="notch-guide" id="notchGuide">
+            <div class="sensor-pill"></div>
+            <div class="sensor-cam"></div>
+          </div>
+
+          <!-- Dynamic Notch -->
+          <div class="notch-anchor" id="notchAnchor" role="button" tabindex="0" aria-label="Toggle Dynamic Notch">
+            <svg class="ear" viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M0 0 H10 V10 C10 4.5 5.5 0 0 0 Z" />
+            </svg>
+
+            <div class="notch-body" id="notchBody">
+              <div class="cam-dot"></div>
+
+              <!-- Compact Wings -->
+              <div class="compact-layer" id="compactLayer"></div>
+
+              <!-- Expanded Card -->
+              <div class="expanded-layer" id="expandedLayer"></div>
+            </div>
+
+            <svg class="ear" viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M0 10 V0 H10 C4.5 0 0 4.5 0 10 Z" />
+            </svg>
+          </div>
+
+          <!-- Decorative Lock Screen / Wallpaper Content -->
+          <div class="lock-clock">
+            <div class="lock-date">Jumat, 1 Januari</div>
+            <div class="lock-time">19:06</div>
+          </div>
+
+          <div class="app-grid">
+            <div class="app-icon">
+              <div class="app-sq" style="background:linear-gradient(135deg,#ff4a70,#7c3aed);">
+                <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </div>
+              <div class="app-lbl">Musik</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-sq" style="background:linear-gradient(135deg,#fb923c,#dc2626);">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+              </div>
+              <div class="app-lbl">Timer</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-sq" style="background:linear-gradient(135deg,#22c55e,#0d9488);">
+                <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 19a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.4 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+              </div>
+              <div class="app-lbl">Telepon</div>
+            </div>
+            <div class="app-icon">
+              <div class="app-sq" style="background:linear-gradient(135deg,#38bdf8,#2563eb);">
+                <svg viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z" fill="#fff" stroke="none"/></svg>
+              </div>
+              <div class="app-lbl">Baterai</div>
+            </div>
+          </div>
+
+          <div class="hint-chip">Klik notch di atas buat expand / collapse</div>
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Control Panel -->
+    <div class="controls">
+      <div class="panel">
+        <div class="panel-title">DynamicNotch 13 — Prototype</div>
+        <div class="panel-sub">
+          Trik bikin animasi ala Dynamic Island khusus buat <strong>notch fisik iPhone 13</strong> (390×844 pt). Mode compact naruh info di sayap kiri-kanan; mode expanded turun di bawah notch.
+        </div>
+
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode-btn" data-mode="idle" style="--active-color:#a1a1aa;">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="4 3"/></svg>
+            <span>Idle</span>
+          </button>
+          <button class="mode-btn active" data-mode="music" style="--active-color:#ff4a70;">
+            <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span>Music</span>
+          </button>
+          <button class="mode-btn" data-mode="timer" style="--active-color:#fb923c;">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+            <span>Timer</span>
+          </button>
+          <button class="mode-btn" data-mode="call" style="--active-color:#22c55e;">
+            <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 19a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.4 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+            <span>Call</span>
+          </button>
+          <button class="mode-btn" data-mode="charging" style="--active-color:#34d399;">
+            <svg viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></svg>
+            <span>Charge</span>
+          </button>
+          <button class="mode-btn" data-mode="airpods" style="--active-color:#38bdf8;">
+            <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 16 0"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/></svg>
+            <span>AirPods</span>
+          </button>
+        </div>
+
+        <div class="action-row">
+          <button class="action-btn" id="expandBtn">Expand</button>
+          <button class="action-btn" id="guideBtn">Notch Guide</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Ukuran Real di SwiftUI (iPhone 13)</div>
+        <div class="panel-sub">Angka ini langsung sinkron sama konstanta di <code>DynamicNotch.swift</code>:</div>
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-k">Width</div>
+            <div class="metric-v" id="mWidth">296 pt</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Height</div>
+            <div class="metric-v" id="mHeight">38 pt</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Radius</div>
+            <div class="metric-v" id="mRadius">24 pt</div>
+          </div>
+        </div>
+        <ul class="note-list">
+          <li>Nyalain <strong>Notch Guide</strong> buat lihat area kamera & Face ID (162×32 pt) biar teks nggak ketutupan.</li>
+          <li>Animasi pakai kurva spring yang sama dengan <code>.spring(response: 0.42, dampingFraction: 0.76)</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const SCALE = 0.716; // 162pt -> ~116px
+
+  const TRACKS = [
+    { title: "Midnight Jakarta", artist: "Nadia & Lo-Fi", dur: 214, bg: "linear-gradient(135deg,#fc5c80,#6b38eb)", accent: "#ff4a70" },
+    { title: "Hujan di Kemang", artist: "Sore Santai", dur: 196, bg: "linear-gradient(135deg,#24a6fa,#19479e)", accent: "#38bdf8" },
+    { title: "Kopi Susu 02:00", artist: "Tape Deck Club", dur: 182, bg: "linear-gradient(135deg,#ff992e,#d93d38)", accent: "#fb923c" }
+  ];
+
+  const SPECS = {
+    idle:     { cw: 162, ch: 32, cr: 20, ew: 162, eh: 32,  er: 20, glow: "#64748b" },
+    music:    { cw: 296, ch: 38, cr: 24, ew: 358, eh: 196, er: 38, glow: "#ff4a70" },
+    timer:    { cw: 310, ch: 38, cr: 24, ew: 358, eh: 148, er: 38, glow: "#fb923c" },
+    call:     { cw: 318, ch: 38, cr: 24, ew: 358, eh: 148, er: 38, glow: "#22c55e" },
+    charging: { cw: 298, ch: 38, cr: 24, ew: 358, eh: 140, er: 38, glow: "#34d399" },
+    airpods:  { cw: 298, ch: 38, cr: 24, ew: 358, eh: 154, er: 38, glow: "#38bdf8" }
+  };
+
+  let state = {
+    mode: "music",
+    expanded: false,
+    showGuide: false,
+    trackIdx: 0,
+    isPlaying: true,
+    elapsed: 48,
+    timerRem: 155,
+    timerRunning: true,
+    callAccepted: false,
+    callSec: 0,
+    battery: 82
+  };
+
+  const notchAnchor = document.getElementById("notchAnchor");
+  const notchBody = document.getElementById("notchBody");
+  const compactLayer = document.getElementById("compactLayer");
+  const expandedLayer = document.getElementById("expandedLayer");
+  const ambientGlow = document.getElementById("ambientGlow");
+  const statusBar = document.getElementById("statusBar");
+  const notchGuide = document.getElementById("notchGuide");
+  const expandBtn = document.getElementById("expandBtn");
+  const guideBtn = document.getElementById("guideBtn");
+  const mWidth = document.getElementById("mWidth");
+  const mHeight = document.getElementById("mHeight");
+  const mRadius = document.getElementById("mRadius");
+
+  function fmt(sec) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  function renderCompact() {
+    const t = TRACKS[state.trackIdx];
+    if (state.mode === "idle") {
+      compactLayer.innerHTML = "";
+    } else if (state.mode === "music") {
+      compactLayer.innerHTML = `
+        <div class="mini-art" style="background:${t.bg};"></div>
+        <div class="eq ${state.isPlaying ? "" : "paused"}">
+          <span style="background:${t.accent}"></span>
+          <span style="background:${t.accent}"></span>
+          <span style="background:${t.accent}"></span>
+          <span style="background:${t.accent}"></span>
+        </div>`;
+    } else if (state.mode === "timer") {
+      compactLayer.innerHTML = `
+        <span style="color:#fb923c;font-size:12px;">⏱</span>
+        <span class="wing-text" style="color:#fb923c;" id="wingTimer">${fmt(state.timerRem)}</span>`;
+    } else if (state.mode === "call") {
+      compactLayer.innerHTML = `
+        <span style="width:16px;height:16px;border-radius:50%;background:#22c55e;color:#000;font-size:9px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;">☎</span>
+        <span class="wing-text" style="color:#22c55e;" id="wingCall">${state.callAccepted ? fmt(state.callSec) : "Ring"}</span>`;
+    } else if (state.mode === "charging") {
+      compactLayer.innerHTML = `
+        <span style="color:#34d399;font-size:12px;">⚡</span>
+        <span class="wing-text" style="color:#34d399;">${state.battery}%</span>`;
+    } else if (state.mode === "airpods") {
+      compactLayer.innerHTML = `
+        <span style="color:#38bdf8;font-size:12px;">🎧</span>
+        <span class="wing-text" style="color:#38bdf8;">95%</span>`;
+    }
+  }
+
+  function renderExpanded() {
+    const t = TRACKS[state.trackIdx];
+    const pct = Math.min(100, (state.elapsed / t.dur) * 100);
+    if (state.mode === "music") {
+      expandedLayer.innerHTML = `
+        <div class="music-top">
+          <div class="cover-lg" style="background:${t.bg};">♫</div>
+          <div class="music-meta">
+            <div class="track-title">${t.title}</div>
+            <div class="track-artist">${t.artist}</div>
+          </div>
+          <div class="eq ${state.isPlaying ? "" : "paused"}">
+            <span style="background:${t.accent}"></span>
+            <span style="background:${t.accent}"></span>
+            <span style="background:${t.accent}"></span>
+            <span style="background:${t.accent}"></span>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progBar">
+            <div class="progress-fill" id="progFill" style="width:${pct}%;"></div>
+          </div>
+          <div class="progress-times">
+            <span id="timeCur">${fmt(state.elapsed)}</span>
+            <span id="timeLeft">-${fmt(Math.max(0, t.dur - state.elapsed))}</span>
+          </div>
+        </div>
+        <div class="music-ctrls">
+          <button class="icon-btn" id="prevBtn" title="Prev">⏮</button>
+          <button class="icon-btn" id="playBtn" title="Play/Pause" style="font-size:17px;">${state.isPlaying ? "⏸" : "▶"}</button>
+          <button class="icon-btn" id="nextBtn" title="Next">⏭</button>
+        </div>`;
+
+      expandedLayer.querySelector("#prevBtn").onclick = (e) => {
+        e.stopPropagation();
+        state.trackIdx = (state.trackIdx - 1 + TRACKS.length) % TRACKS.length;
+        state.elapsed = 0;
+        render();
+      };
+      expandedLayer.querySelector("#nextBtn").onclick = (e) => {
+        e.stopPropagation();
+        state.trackIdx = (state.trackIdx + 1) % TRACKS.length;
+        state.elapsed = 0;
+        render();
+      };
+      expandedLayer.querySelector("#playBtn").onclick = (e) => {
+        e.stopPropagation();
+        state.isPlaying = !state.isPlaying;
+        render();
+      };
+      expandedLayer.querySelector("#progBar").onclick = (e) => {
+        e.stopPropagation();
+        const rect = e.currentTarget.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        state.elapsed = Math.round(ratio * t.dur);
+        updateDynamicTicks();
+      };
+    } else if (state.mode === "timer") {
+      expandedLayer.innerHTML = `
+        <div class="row-between">
+          <div>
+            <div style="font-size:10px;color:#fb923c;font-weight:600;margin-bottom:2px;">Timer</div>
+            <div class="big-clock" id="expTimer">${fmt(state.timerRem)}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="circle-btn" id="tToggle" style="background:rgba(251,146,60,0.24);color:#fb923c;">${state.timerRunning ? "⏸" : "▶"}</button>
+            <button class="circle-btn" id="tReset" style="background:rgba(255,255,255,0.16);color:#fff;">↺</button>
+          </div>
+        </div>`;
+      expandedLayer.querySelector("#tToggle").onclick = (e) => {
+        e.stopPropagation();
+        state.timerRunning = !state.timerRunning;
+        render();
+      };
+      expandedLayer.querySelector("#tReset").onclick = (e) => {
+        e.stopPropagation();
+        state.timerRem = 155;
+        state.timerRunning = true;
+        render();
+      };
+    } else if (state.mode === "call") {
+      expandedLayer.innerHTML = `
+        <div class="row-between">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#14b8a6);color:#052e16;font-weight:800;display:flex;align-items:center;justify-content:center;">R</div>
+            <div>
+              <div style="font-size:13px;font-weight:600;">Raka</div>
+              <div style="font-size:10.5px;color:#22c55e;font-variant-numeric:tabular-nums;" id="expCall">${state.callAccepted ? fmt(state.callSec) : "Panggilan masuk..."}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="circle-btn" id="cDecline" style="background:#ef4444;">✕</button>
+            ${!state.callAccepted ? `<button class="circle-btn" id="cAccept" style="background:#22c55e;">☎</button>` : ""}
+          </div>
+        </div>`;
+      expandedLayer.querySelector("#cDecline").onclick = (e) => {
+        e.stopPropagation();
+        state.callAccepted = false;
+        state.callSec = 0;
+        state.expanded = false;
+        state.mode = "idle";
+        render();
+      };
+      const acc = expandedLayer.querySelector("#cAccept");
+      if (acc) {
+        acc.onclick = (e) => {
+          e.stopPropagation();
+          state.callAccepted = true;
+          state.callSec = 0;
+          render();
+        };
+      }
+    } else if (state.mode === "charging") {
+      expandedLayer.innerHTML = `
+        <div class="row-between" style="margin-bottom:10px;">
+          <span style="color:#34d399;font-size:13px;font-weight:600;">⚡ Charging</span>
+          <span style="font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;">${state.battery}%</span>
+        </div>
+        <div class="progress-bar" style="height:8px;cursor:default;">
+          <div class="progress-fill" style="width:${state.battery}%;background:#34d399;"></div>
+        </div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.55);margin-top:8px;">Estimasi penuh • 24 menit lagi</div>`;
+    } else if (state.mode === "airpods") {
+      expandedLayer.innerHTML = `
+        <div class="row-between">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:24px;">🎧</span>
+            <div>
+              <div style="font-size:13px;font-weight:600;">AirPods Pro</div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.58);">Terhubung • ANC Aktif</div>
+            </div>
+          </div>
+          <div style="text-align:right;font-size:10px;font-variant-numeric:tabular-nums;">
+            <div style="color:#38bdf8;font-weight:600;">L 95% · R 92%</div>
+            <div style="color:rgba(255,255,255,0.58);margin-top:2px;">Case 74%</div>
+          </div>
+        </div>`;
+    } else {
+      expandedLayer.innerHTML = "";
+    }
+  }
+
+  function updateDynamicTicks() {
+    const t = TRACKS[state.trackIdx];
+    const pf = document.getElementById("progFill");
+    const tc = document.getElementById("timeCur");
+    const tl = document.getElementById("timeLeft");
+    if (pf && tc && tl) {
+      pf.style.width = `${Math.min(100, (state.elapsed / t.dur) * 100)}%`;
+      tc.textContent = fmt(state.elapsed);
+      tl.textContent = `-${fmt(Math.max(0, t.dur - state.elapsed))}`;
+    }
+    const wt = document.getElementById("wingTimer");
+    const et = document.getElementById("expTimer");
+    if (wt) wt.textContent = fmt(state.timerRem);
+    if (et) et.textContent = fmt(state.timerRem);
+    const wc = document.getElementById("wingCall");
+    const ec = document.getElementById("expCall");
+    if (wc) wc.textContent = state.callAccepted ? fmt(state.callSec) : "Ring";
+    if (ec) ec.textContent = state.callAccepted ? fmt(state.callSec) : "Panggilan masuk...";
+  }
+
+  function render() {
+    const spec = SPECS[state.mode];
+    const exp = state.expanded && state.mode !== "idle";
+    const ptW = exp ? spec.ew : spec.cw;
+    const ptH = exp ? spec.eh : spec.ch;
+    const ptR = exp ? spec.er : spec.cr;
+
+    notchBody.style.width = `${Math.round(ptW * SCALE)}px`;
+    notchBody.style.height = `${Math.round(ptH * SCALE)}px`;
+    notchBody.style.borderRadius = `0 0 ${Math.round(ptR * SCALE)}px ${Math.round(ptR * SCALE)}px`;
+
+    notchAnchor.classList.toggle("expanded", exp);
+    statusBar.classList.toggle("hidden", state.mode !== "idle");
+    ambientGlow.style.background = spec.glow;
+    ambientGlow.style.opacity = exp ? "0.42" : (state.mode === "idle" ? "0.10" : "0.26");
+
+    renderCompact();
+    renderExpanded();
+    compactLayer.classList.toggle("active", !exp && state.mode !== "idle");
+    expandedLayer.classList.toggle("active", exp);
+
+    notchGuide.classList.toggle("visible", state.showGuide);
+    guideBtn.classList.toggle("toggled", state.showGuide);
+    expandBtn.textContent = exp ? "Collapse" : "Expand";
+    expandBtn.disabled = state.mode === "idle";
+
+    mWidth.textContent = `${ptW} pt`;
+    mHeight.textContent = `${ptH} pt`;
+    mRadius.textContent = `${ptR} pt`;
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mode === state.mode);
+    });
+  }
+
+  // Events
+  notchAnchor.addEventListener("click", () => {
+    if (state.mode === "idle") return;
+    state.expanded = !state.expanded;
+    render();
+  });
+  notchAnchor.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (state.mode === "idle") return;
+      state.expanded = !state.expanded;
+      render();
+    }
+  });
+
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const m = btn.dataset.mode;
+      if (state.mode === m && m !== "idle") {
+        state.expanded = !state.expanded;
+      } else {
+        state.mode = m;
+        state.expanded = false;
+      }
+      render();
+    });
+  });
+
+  expandBtn.addEventListener("click", () => {
+    if (state.mode === "idle") return;
+    state.expanded = !state.expanded;
+    render();
+  });
+
+  guideBtn.addEventListener("click", () => {
+    state.showGuide = !state.showGuide;
+    render();
+  });
+
+  // Live ticker
+  setInterval(() => {
+    const t = TRACKS[state.trackIdx];
+    if (state.isPlaying) {
+      if (state.elapsed < t.dur) {
+        state.elapsed += 1;
+      } else {
+        state.trackIdx = (state.trackIdx + 1) % TRACKS.length;
+        state.elapsed = 0;
+        if (state.mode === "music") render();
+      }
+    }
+    if (state.timerRunning && state.timerRem > 0) state.timerRem -= 1;
+    if (state.callAccepted) state.callSec += 1;
+    updateDynamicTicks();
+  }, 1000);
+
+  render();
+</script>
+</body>
+</html>

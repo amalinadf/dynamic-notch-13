@@ -1,0 +1,23 @@
+{
+  "name": "DynamicNotch 13",
+  "short_name": "DynamicNotch",
+  "description": "Prototipe Dynamic Island interaktif khusus layar & notch fisik iPhone 13.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05060a",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
