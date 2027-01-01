@@ -15,6 +15,7 @@ Proyek iseng (*for-fun*) bikin UI & animasi ala **Dynamic Island** yang dikalibr
 ## Fitur Utama
 
 - **6 Mode Interaktif:** `Idle`, `Music`, `Timer`, `Call`, `Charging`, dan `AirPods`.
+- **Spotify Connect (PKCE):** Tampilkan *Now Playing* asli dari Spotify (cover album, judul, artis, progress bar & status *live*). Akun **Free** mendukung tampilan real-time + tombol *Buka Spotify*; akun **Premium** bisa mengaktifkan kontrol Play/Pause/Skip/Seek. Client ID disimpan lokal di `localStorage` tanpa *Client Secret*.
 - **Musik Asli (PWA):** Pilih file audio lokal (`MP3`/`M4A`/`WAV`) langsung dari app *Files* iPhone, lengkap dengan *seek*, *prev/next*, dan dukungan `MediaSession`.
 - **Timer Alarm Beneran (PWA):** Preset cepat (`15 dtk`, `1 mnt`, `5 mnt`, `+1 mnt`) dengan *pulse* visual oranye & suara *chime* (Web Audio API) saat selesai.
 - **Mode Jam Meja / StandBy (PWA):** Sembunyikan panel kontrol + aktifkan *Screen Wake Lock* agar layar tetap menyala.

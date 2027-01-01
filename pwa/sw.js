@@ -1,4 +1,4 @@
-const CACHE_NAME = "dynamic-notch-13-v2";
+const CACHE_NAME = "dynamic-notch-13-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -23,7 +23,15 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  // Never intercept cross-origin requests (Spotify API / Auth / album art) or OAuth callbacks
+  if (url.origin !== self.location.origin || url.searchParams.has("code") || url.searchParams.has("error")) {
+    return;
+  }
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).catch(() => caches.match("./index.html"));
+    })
   );
 });

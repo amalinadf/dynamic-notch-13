@@ -19,6 +19,7 @@
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --notch-offset-y: 52px;
+      --spotify: #1db954;
     }
 
     * {
@@ -73,7 +74,6 @@
       padding-right: 18px;
     }
 
-    /* Ambient glow following mode accent */
     .ambient-glow {
       position: fixed;
       top: -60px;
@@ -90,7 +90,6 @@
       z-index: 1;
     }
 
-    /* Physical iPhone 13 Notch Reference Guide (162x32pt) */
     .notch-guide {
       position: fixed;
       top: 0;
@@ -109,7 +108,6 @@
     }
     .notch-guide.visible { opacity: 1; }
 
-    /* Dynamic Notch */
     .notch-anchor {
       position: fixed;
       top: var(--notch-offset-y);
@@ -165,7 +163,6 @@
       50% { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0), 0 16px 38px rgba(0, 0, 0, 0.68); }
     }
 
-    /* Compact Layer */
     .compact-layer {
       position: absolute;
       inset: 0;
@@ -182,7 +179,6 @@
       transition: opacity 0.24s ease 0.1s;
     }
 
-    /* Expanded Layer */
     .expanded-layer {
       position: absolute;
       left: 0;
@@ -216,7 +212,18 @@
       height: 24px;
       border-radius: 7px;
       flex: 0 0 auto;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+    .mini-art img, .cover-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .eq {
       display: flex;
       align-items: center;
@@ -251,12 +258,13 @@
     .music-top {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
     .cover-lg {
       width: 46px;
       height: 46px;
       border-radius: 12px;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -275,13 +283,13 @@
     }
     .track-artist {
       font-size: 11.5px;
-      color: rgba(255, 255, 255, 0.58);
+      color: rgba(255, 255, 255, 0.6);
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .progress-wrap { margin-top: 12px; }
+    .progress-wrap { margin-top: 11px; }
     .progress-bar {
       height: 6px;
       border-radius: 99px;
@@ -293,7 +301,10 @@
       height: 100%;
       border-radius: 99px;
       background: #fff;
-      transition: width 0.2s linear;
+      transition: width 0.25s linear;
+    }
+    .progress-fill.spotify {
+      background: var(--spotify);
     }
     .progress-times {
       display: flex;
@@ -307,20 +318,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 8px;
+      gap: 6px;
+      margin-top: 9px;
     }
     .music-main-ctrls {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 6px;
+    }
+    .src-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
     .icon-btn {
       background: transparent;
       border: none;
       color: #fff;
       cursor: pointer;
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
@@ -336,13 +353,34 @@
       background: rgba(255, 255, 255, 0.10);
       color: rgba(255, 255, 255, 0.92);
       font-size: 10.5px;
-      font-weight: 600;
-      padding: 5px 10px;
+      font-weight: 650;
+      padding: 6px 9px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
     }
     .pick-btn:active { transform: scale(0.94); }
+    .pick-btn.spotify-btn {
+      background: rgba(29, 185, 84, 0.18);
+      border-color: rgba(29, 185, 84, 0.45);
+      color: #6ee7a0;
+    }
+    .pick-btn.spotify-solid {
+      background: var(--spotify);
+      border-color: transparent;
+      color: #052e16;
+    }
+    .free-badge {
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.56);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .row-between {
       display: flex;
@@ -391,7 +429,7 @@
     }
     .preset-chip:active { transform: scale(0.94); }
 
-    /* Center Clock (Desk Clock / StandBy aesthetic) */
+    /* Center Clock */
     .clock-section {
       text-align: center;
       margin-top: auto;
@@ -426,9 +464,7 @@
       opacity: 0;
       transition: opacity 0.35s ease;
     }
-    .app.desk-mode .desk-hint {
-      opacity: 1;
-    }
+    .app.desk-mode .desk-hint { opacity: 1; }
 
     .install-tip {
       margin: 14px auto 0;
@@ -535,7 +571,56 @@
     }
     .pill-btn:disabled { opacity: 0.4; }
 
-    /* Collapsible Calibration Drawer */
+    /* Spotify quick bar inside dock */
+    .spotify-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(29, 185, 84, 0.10);
+      border: 1px solid rgba(29, 185, 84, 0.28);
+      font-size: 12px;
+    }
+    .sp-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #71717a;
+      flex: 0 0 auto;
+    }
+    .sp-dot.on {
+      background: var(--spotify);
+      box-shadow: 0 0 8px rgba(29, 185, 84, 0.75);
+    }
+    .sp-label {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 550;
+    }
+    .sp-action {
+      border: none;
+      background: var(--spotify);
+      color: #052e16;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sp-action.ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    /* Calibration Drawer */
     .calib-panel {
       display: none;
       flex-direction: column;
@@ -578,9 +663,153 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .hidden-input {
+
+    /* Spotify Setup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      padding-bottom: calc(max(var(--safe-bottom), 16px) + 8px);
     }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 390px;
+      background: #11131d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 26px;
+      padding: 18px;
+      color: #fff;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .modal-steps {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.5;
+      margin-bottom: 12px;
+      padding-left: 16px;
+    }
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.62);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .uri-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+    .uri-text {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px;
+      color: #d4d4d8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+    .text-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12.5px;
+      outline: none;
+      margin-bottom: 10px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .text-input:focus { border-color: var(--spotify); }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .check-row input { accent-color: var(--spotify); width: 15px; height: 15px; }
+    .modal-msg {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #fca5a5;
+      margin-bottom: 10px;
+      min-height: 14px;
+    }
+    .modal-msg.ok { color: #6ee7a0; }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-primary-sp {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      padding: 12px;
+      background: var(--spotify);
+      color: #052e16;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary-sp {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hidden-input { display: none; }
   </style>
 </head>
 <body>
@@ -610,7 +839,7 @@
     <!-- Live Lock Screen / Desk Clock -->
     <div class="clock-section">
       <div class="lock-date" id="lockDate">Jumat, 1 Januari</div>
-      <div class="lock-time" id="lockTime">19:21</div>
+      <div class="lock-time" id="lockTime">20:46</div>
       <div class="desk-hint">Ketuk layar buat munculin kontrol lagi</div>
       <div class="install-tip" id="installTip">
         Biar full-screen &amp; offline: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>, lalu buka dari ikonnya.
@@ -654,6 +883,13 @@
           <button class="pill-btn" id="calibBtn">Kalibrasi</button>
         </div>
 
+        <!-- Spotify Connect Bar -->
+        <div class="spotify-row" id="spotifyRow">
+          <span class="sp-dot" id="spDot"></span>
+          <span class="sp-label" id="spLabel">Spotify belum terhubung</span>
+          <button class="sp-action" id="spOpenBtn">Connect</button>
+        </div>
+
         <div class="calib-panel" id="calibPanel">
           <div class="slider-row">
             <label for="offsetY">Geser Y</label>
@@ -674,14 +910,57 @@
     </div>
   </div>
 
+  <!-- Spotify PKCE Setup Modal -->
+  <div class="modal-backdrop" id="spModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#1db954"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1 .25c-2.8-1.7-6.3-2.1-10.4-1.1a.75.75 0 1 1-.35-1.46c4.5-1 8.4-.6 11.5 1.3a.75.75 0 0 1 .25 1.01zm1.2-2.7a.94.94 0 0 1-1.3.3c-3.2-1.95-8-2.5-11.8-1.36a.94.94 0 1 1-.55-1.8c4.3-1.3 9.6-.68 13.3 1.56a.94.94 0 0 1 .35 1.3zm.1-2.8C14.1 8.65 7.8 8.44 4.16 9.55a1.12 1.12 0 1 1-.65-2.15c4.2-1.27 11.1-1.02 15.5 1.58a1.12 1.12 0 1 1-1.1 1.92z"/></svg>
+          <span>Connect Spotify</span>
+        </div>
+        <button class="modal-close" id="spCloseBtn" aria-label="Close">✕</button>
+      </div>
+
+      <ol class="modal-steps">
+        <li>Buka <strong>developer.spotify.com/dashboard</strong> → <strong>Create app</strong>.</li>
+        <li>Paste <strong>Redirect URI</strong> di bawah &amp; tambahin email Spotify lu di <em>User Management</em>.</li>
+        <li>Tempel <strong>Client ID</strong> (bukan Client Secret!) lalu tap Connect.</li>
+      </ol>
+
+      <label class="field-label">Redirect URI</label>
+      <div class="uri-box">
+        <span class="uri-text" id="spUriText"></span>
+        <button class="link-btn" id="spCopyUriBtn" type="button">Copy</button>
+      </div>
+
+      <label class="field-label" for="spClientId">Spotify Client ID</label>
+      <input class="text-input" id="spClientId" type="text" placeholder="contoh: a1b2c3d4e5f6..." autocomplete="off" spellcheck="false" />
+
+      <label class="check-row">
+        <input type="checkbox" id="spPremiumChk" />
+        <span>Akun Spotify Premium (aktifkan kontrol Play/Pause/Skip)</span>
+      </label>
+
+      <div class="modal-msg" id="spModalMsg"></div>
+
+      <div class="modal-actions">
+        <button class="btn-primary-sp" id="spConnectBtn" type="button">Connect Spotify</button>
+        <button class="btn-secondary-sp" id="spDisconnectBtn" type="button" style="display:none;">Putuskan</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "dynamic_notch_13_calib_v2";
+    const SP_CFG_KEY = "dynamic_notch_13_sp_cfg_v1";
+    const SP_TOK_KEY = "dynamic_notch_13_sp_tok_v1";
+    const SP_VERIFIER_KEY = "dynamic_notch_13_sp_verifier";
     const DEFAULT_CALIB = { offsetY: 52, widthBonus: -40 };
 
     const DEMO_TRACKS = [
-      { title: "Midnight Jakarta", artist: "Demo • Pilih MP3 asli di bawah", dur: 214, bg: "linear-gradient(135deg,#fc5c80,#6b38eb)", accent: "#ff4a70", isReal: false },
-      { title: "Hujan di Kemang", artist: "Demo • Pilih MP3 asli di bawah", dur: 196, bg: "linear-gradient(135deg,#24a6fa,#19479e)", accent: "#38bdf8", isReal: false },
-      { title: "Kopi Susu 02:00", artist: "Demo • Pilih MP3 asli di bawah", dur: 182, bg: "linear-gradient(135deg,#ff992e,#d93d38)", accent: "#fb923c", isReal: false }
+      { title: "Midnight Jakarta", artist: "Demo • Connect Spotify / Pilih MP3", dur: 214, bg: "linear-gradient(135deg,#fc5c80,#6b38eb)", accent: "#ff4a70", isReal: false },
+      { title: "Hujan di Kemang", artist: "Demo • Connect Spotify / Pilih MP3", dur: 196, bg: "linear-gradient(135deg,#24a6fa,#19479e)", accent: "#38bdf8", isReal: false },
+      { title: "Kopi Susu 02:00", artist: "Demo • Connect Spotify / Pilih MP3", dur: 182, bg: "linear-gradient(135deg,#ff992e,#d93d38)", accent: "#fb923c", isReal: false }
     ];
 
     const LOCAL_GRADIENTS = [
@@ -700,6 +979,7 @@
       airpods:  { cw: 304, ch: 38, cr: 24, ew: 358, eh: 154, er: 38, glow: "#38bdf8" }
     };
 
+    // Load saved calibration
     let calib = { ...DEFAULT_CALIB };
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -708,8 +988,30 @@
       }
     } catch (_) {}
 
-    let tracks = [...DEMO_TRACKS];
+    // Load Spotify config & tokens (Client ID stays only in user's browser localStorage!)
+    let spCfg = { clientId: "", isPremium: false };
+    let spTok = null;
+    try {
+      const c = JSON.parse(localStorage.getItem(SP_CFG_KEY) || "null");
+      if (c && typeof c.clientId === "string") spCfg = { clientId: c.clientId, isPremium: Boolean(c.isPremium) };
+      spTok = JSON.parse(localStorage.getItem(SP_TOK_KEY) || "null");
+    } catch (_) {}
 
+    let spNow = {
+      connected: Boolean(spTok && spTok.access_token),
+      hasTrack: false,
+      title: "Belum ada lagu diputar",
+      artist: "Play lagu di app Spotify dulu",
+      artUrl: "",
+      trackUrl: "https://open.spotify.com/",
+      dur: 0,
+      elapsed: 0,
+      isPlaying: false,
+      statusText: "",
+      retryUntil: 0
+    };
+
+    let tracks = [...DEMO_TRACKS];
     let state = {
       mode: "music",
       expanded: false,
@@ -752,7 +1054,301 @@
     const lockDate = document.getElementById("lockDate");
     const lockTime = document.getElementById("lockTime");
 
-    // Web Audio API chime for Timer Alarm (unlocked on first user interaction)
+    // Spotify DOM refs
+    const spDot = document.getElementById("spDot");
+    const spLabel = document.getElementById("spLabel");
+    const spOpenBtn = document.getElementById("spOpenBtn");
+    const spModal = document.getElementById("spModal");
+    const spCloseBtn = document.getElementById("spCloseBtn");
+    const spUriText = document.getElementById("spUriText");
+    const spCopyUriBtn = document.getElementById("spCopyUriBtn");
+    const spClientId = document.getElementById("spClientId");
+    const spPremiumChk = document.getElementById("spPremiumChk");
+    const spModalMsg = document.getElementById("spModalMsg");
+    const spConnectBtn = document.getElementById("spConnectBtn");
+    const spDisconnectBtn = document.getElementById("spDisconnectBtn");
+
+    function getRedirectUri() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // --- Spotify PKCE Helpers ---
+    function randomString(length) {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+      const arr = new Uint8Array(length);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, (b) => chars[b % chars.length]).join("");
+    }
+
+    async function sha256Base64Url(plain) {
+      const data = new TextEncoder().encode(plain);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      const bytes = new Uint8Array(digest);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function saveSpCfg() {
+      try { localStorage.setItem(SP_CFG_KEY, JSON.stringify(spCfg)); } catch (_) {}
+    }
+
+    function saveSpTok(tok) {
+      spTok = tok;
+      spNow.connected = Boolean(tok && tok.access_token);
+      try {
+        if (tok) localStorage.setItem(SP_TOK_KEY, JSON.stringify(tok));
+        else localStorage.removeItem(SP_TOK_KEY);
+      } catch (_) {}
+      updateSpotifyBar();
+    }
+
+    function showModalMsg(text, ok = false) {
+      spModalMsg.textContent = text || "";
+      spModalMsg.classList.toggle("ok", ok);
+    }
+
+    function openSpotifyModal() {
+      spUriText.textContent = getRedirectUri();
+      spClientId.value = spCfg.clientId || "";
+      spPremiumChk.checked = Boolean(spCfg.isPremium);
+      spDisconnectBtn.style.display = spNow.connected ? "inline-flex" : "none";
+      spConnectBtn.textContent = spNow.connected ? "Reconnect" : "Connect Spotify";
+      showModalMsg(spNow.connected ? "Terhubung ke Spotify!" : "", spNow.connected);
+      spModal.classList.add("open");
+    }
+
+    function closeSpotifyModal() {
+      spModal.classList.remove("open");
+    }
+
+    function updateSpotifyBar() {
+      spDot.classList.toggle("on", spNow.connected);
+      if (spNow.connected) {
+        spLabel.textContent = spNow.hasTrack
+          ? `Spotify • ${spNow.title}`
+          : "Spotify terhubung (idle)";
+        spOpenBtn.textContent = "Atur";
+        spOpenBtn.classList.add("ghost");
+      } else {
+        spLabel.textContent = "Spotify belum terhubung";
+        spOpenBtn.textContent = "Connect";
+        spOpenBtn.classList.remove("ghost");
+      }
+    }
+
+    async function startSpotifyLogin() {
+      const clientId = spClientId.value.trim();
+      if (!clientId) {
+        showModalMsg("Isi Spotify Client ID dulu ya.");
+        return;
+      }
+      if (!window.crypto || !window.crypto.subtle) {
+        showModalMsg("PKCE butuh koneksi HTTPS (buka dari link Netlify).");
+        return;
+      }
+      spCfg = { clientId, isPremium: Boolean(spPremiumChk.checked) };
+      saveSpCfg();
+
+      const verifier = randomString(64);
+      const challenge = await sha256Base64Url(verifier);
+      try { sessionStorage.setItem(SP_VERIFIER_KEY, verifier); localStorage.setItem(SP_VERIFIER_KEY, verifier); } catch (_) {}
+
+      const scopes = ["user-read-currently-playing", "user-read-playback-state"];
+      if (spCfg.isPremium) scopes.push("user-modify-playback-state");
+
+      const params = new URLSearchParams({
+        response_type: "code",
+        client_id: clientId,
+        scope: scopes.join(" "),
+        code_challenge_method: "S256",
+        code_challenge: challenge,
+        redirect_uri: getRedirectUri()
+      });
+      window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+    }
+
+    async function handleSpotifyCallback() {
+      const params = new URLSearchParams(window.location.search);
+      const err = params.get("error");
+      const code = params.get("code");
+      if (err) {
+        window.history.replaceState({}, "", getRedirectUri());
+        openSpotifyModal();
+        showModalMsg(`Login Spotify dibatalkan: ${err}`);
+        return;
+      }
+      if (!code) return;
+
+      const verifier = sessionStorage.getItem(SP_VERIFIER_KEY) || localStorage.getItem(SP_VERIFIER_KEY);
+      window.history.replaceState({}, "", getRedirectUri());
+      if (!verifier || !spCfg.clientId) {
+        openSpotifyModal();
+        showModalMsg("Session login expired, coba tap Connect Spotify lagi.");
+        return;
+      }
+
+      try {
+        const res = await fetch("https://accounts.spotify.com/api/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            client_id: spCfg.clientId,
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: getRedirectUri(),
+            code_verifier: verifier
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.access_token) {
+          throw new Error(data.error_description || data.error || "Token gagal diambil");
+        }
+        try { sessionStorage.removeItem(SP_VERIFIER_KEY); localStorage.removeItem(SP_VERIFIER_KEY); } catch (_) {}
+        saveSpTok({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token || "",
+          expires_at: Date.now() + (data.expires_in - 60) * 1000
+        });
+        state.mode = "music";
+        state.expanded = true;
+        render();
+        await pollSpotify();
+      } catch (e) {
+        openSpotifyModal();
+        showModalMsg(`Gagal connect: ${e.message}`);
+      }
+    }
+
+    async function refreshSpotifyToken() {
+      if (!spTok || !spTok.refresh_token || !spCfg.clientId) {
+        saveSpTok(null);
+        return false;
+      }
+      try {
+        const res = await fetch("https://accounts.spotify.com/api/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "refresh_token",
+            refresh_token: spTok.refresh_token,
+            client_id: spCfg.clientId
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.access_token) {
+          saveSpTok(null);
+          return false;
+        }
+        saveSpTok({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token || spTok.refresh_token,
+          expires_at: Date.now() + (data.expires_in - 60) * 1000
+        });
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function spotifyFetch(url, options = {}, retried = false) {
+      if (!spTok || !spTok.access_token) return null;
+      if (Date.now() >= (spTok.expires_at || 0)) {
+        const ok = await refreshSpotifyToken();
+        if (!ok) return null;
+      }
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          Authorization: `Bearer ${spTok.access_token}`,
+          ...(options.headers || {})
+        }
+      });
+      if (res.status === 401 && !retried) {
+        const ok = await refreshSpotifyToken();
+        if (ok) return spotifyFetch(url, options, true);
+        return null;
+      }
+      if (res.status === 429) {
+        const retrySec = Number(res.headers.get("Retry-After")) || 5;
+        spNow.retryUntil = Date.now() + retrySec * 1000;
+        return null;
+      }
+      return res;
+    }
+
+    async function pollSpotify() {
+      if (!spNow.connected || document.visibilityState !== "visible") return;
+      if (Date.now() < spNow.retryUntil) return;
+      try {
+        const res = await spotifyFetch("https://api.spotify.com/v1/me/player/currently-playing?additional_types=track,episode");
+        if (!res) return;
+        const prevSig = `${spNow.hasTrack}|${spNow.title}|${spNow.artist}|${spNow.isPlaying}|${spNow.artUrl}`;
+        if (res.status === 204) {
+          spNow.hasTrack = false;
+          spNow.isPlaying = false;
+          spNow.title = "Belum ada lagu diputar";
+          spNow.artist = "Play lagu di app Spotify dulu";
+          spNow.artUrl = "";
+          spNow.dur = 0;
+          spNow.elapsed = 0;
+          spNow.trackUrl = "https://open.spotify.com/";
+        } else if (res.ok) {
+          const data = await res.json();
+          const item = data && data.item;
+          if (item) {
+            spNow.hasTrack = true;
+            spNow.title = item.name || "Unknown";
+            spNow.artist = item.artists
+              ? item.artists.map((a) => a.name).join(", ")
+              : (item.show && item.show.name) || "Spotify";
+            const images = (item.album && item.album.images) || item.images || [];
+            spNow.artUrl = images.length ? (images[images.length >= 2 ? 1 : 0].url || "") : "";
+            spNow.trackUrl = (item.external_urls && item.external_urls.spotify) || "https://open.spotify.com/";
+            spNow.dur = Math.max(1, (item.duration_ms || 0) / 1000);
+            spNow.elapsed = (data.progress_ms || 0) / 1000;
+            spNow.isPlaying = Boolean(data.is_playing);
+          }
+        }
+        updateSpotifyBar();
+        const nextSig = `${spNow.hasTrack}|${spNow.title}|${spNow.artist}|${spNow.isPlaying}|${spNow.artUrl}`;
+        if (state.mode === "music") {
+          if (prevSig !== nextSig) render();
+          else updateTicks();
+        }
+      } catch (_) {}
+    }
+
+    async function spotifyCommand(method, endpoint) {
+      if (!spCfg.isPremium) return;
+      try {
+        await spotifyFetch(`https://api.spotify.com/v1/me/player/${endpoint}`, { method });
+        setTimeout(pollSpotify, 350);
+      } catch (_) {}
+    }
+
+    function disconnectSpotify() {
+      saveSpTok(null);
+      spNow.hasTrack = false;
+      spNow.isPlaying = false;
+      spNow.artUrl = "";
+      spNow.title = "Belum ada lagu diputar";
+      spNow.artist = "Play lagu di app Spotify dulu";
+      spDisconnectBtn.style.display = "none";
+      spConnectBtn.textContent = "Connect Spotify";
+      showModalMsg("Spotify diputuskan.", true);
+      render();
+    }
+
+    // --- Web Audio API Chime for Timer Alarm ---
     let audioCtx = null;
     let alarmInterval = null;
     function unlockAudio() {
@@ -761,18 +1357,14 @@
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (Ctx) audioCtx = new Ctx();
         }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       } catch (_) {}
     }
-
     function playChimeOnce() {
       if (!audioCtx) return;
       try {
         const now = audioCtx.currentTime;
-        const notes = [880, 1174.66, 1567.98];
-        notes.forEach((freq, i) => {
+        [880, 1174.66, 1567.98].forEach((freq, i) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = "sine";
@@ -787,7 +1379,6 @@
         });
       } catch (_) {}
     }
-
     function startAlarm() {
       state.timerAlarming = true;
       state.timerRunning = false;
@@ -798,7 +1389,6 @@
       alarmInterval = setInterval(playChimeOnce, 1800);
       render();
     }
-
     function stopAlarm() {
       state.timerAlarming = false;
       clearInterval(alarmInterval);
@@ -806,16 +1396,12 @@
       render();
     }
 
-    // Wake Lock helper for Desk Clock mode
+    // Wake Lock for Jam Meja
     let wakeLock = null;
     async function setWakeLock(active) {
       try {
-        if (active && "wakeLock" in navigator) {
-          wakeLock = await navigator.wakeLock.request("screen");
-        } else if (!active && wakeLock) {
-          await wakeLock.release();
-          wakeLock = null;
-        }
+        if (active && "wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
+        else if (!active && wakeLock) { await wakeLock.release(); wakeLock = null; }
       } catch (_) {}
     }
 
@@ -823,7 +1409,7 @@
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     if (isStandalone) installTip.classList.add("hidden");
 
-    // Battery API (if supported)
+    // Battery API fallback
     if (navigator.getBattery) {
       navigator.getBattery().then((bat) => {
         const sync = () => {
@@ -837,10 +1423,9 @@
       }).catch(() => {});
     }
 
-    // Real Audio Picker
-    function currentTrack() {
-      return tracks[state.trackIdx];
-    }
+    // Local MP3 Player
+    function currentTrack() { return tracks[state.trackIdx]; }
+    function usingSpotify() { return spNow.connected; }
 
     function loadTrack(idx, autoPlay) {
       state.trackIdx = (idx + tracks.length) % tracks.length;
@@ -866,13 +1451,11 @@
     audioPicker.addEventListener("change", (e) => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
-      // Clean previous object URLs
       tracks.forEach((tr) => { if (tr.isReal && tr.url) URL.revokeObjectURL(tr.url); });
       tracks = files.map((file, i) => {
         const theme = LOCAL_GRADIENTS[i % LOCAL_GRADIENTS.length];
-        const cleanName = file.name.replace(/\.[^/.]+$/, "");
         return {
-          title: cleanName,
+          title: file.name.replace(/\.[^/.]+$/, ""),
           artist: "File iPhone • Lokal",
           dur: 1,
           url: URL.createObjectURL(file),
@@ -881,6 +1464,10 @@
           isReal: true
         };
       });
+      if (spNow.connected) {
+        // Let user listen to MP3 cleanly by pausing Spotify polling override temporarily
+        disconnectSpotify();
+      }
       loadTrack(0, true);
       audioPicker.value = "";
     });
@@ -893,35 +1480,18 @@
       }
     });
     audioEl.addEventListener("timeupdate", () => {
-      const t = currentTrack();
-      if (t.isReal) {
+      if (currentTrack().isReal) {
         state.elapsed = audioEl.currentTime;
         updateTicks();
       }
     });
-    audioEl.addEventListener("ended", () => {
-      loadTrack(state.trackIdx + 1, true);
-    });
-
-    if ("mediaSession" in navigator) {
-      try {
-        navigator.mediaSession.setActionHandler("play", () => togglePlay());
-        navigator.mediaSession.setActionHandler("pause", () => togglePlay());
-        navigator.mediaSession.setActionHandler("previoustrack", () => loadTrack(state.trackIdx - 1, true));
-        navigator.mediaSession.setActionHandler("nexttrack", () => loadTrack(state.trackIdx + 1, true));
-      } catch (_) {}
-    }
+    audioEl.addEventListener("ended", () => loadTrack(state.trackIdx + 1, true));
 
     function togglePlay() {
       const t = currentTrack();
       if (t.isReal) {
-        if (audioEl.paused) {
-          audioEl.play().then(() => { state.isPlaying = true; render(); }).catch(() => {});
-        } else {
-          audioEl.pause();
-          state.isPlaying = false;
-          render();
-        }
+        if (audioEl.paused) audioEl.play().then(() => { state.isPlaying = true; render(); }).catch(() => {});
+        else { audioEl.pause(); state.isPlaying = false; render(); }
       } else {
         state.isPlaying = !state.isPlaying;
         render();
@@ -953,18 +1523,33 @@
     }
 
     function renderCompact() {
+      const isSp = usingSpotify();
       const t = currentTrack();
       if (state.mode === "idle") {
         compactLayer.innerHTML = "";
       } else if (state.mode === "music") {
-        compactLayer.innerHTML = `
-          <div class="mini-art" style="background:${t.bg};"></div>
-          <div class="eq ${state.isPlaying ? "" : "paused"}">
-            <span style="background:${t.accent}"></span>
-            <span style="background:${t.accent}"></span>
-            <span style="background:${t.accent}"></span>
-            <span style="background:${t.accent}"></span>
-          </div>`;
+        if (isSp) {
+          const artHtml = spNow.artUrl
+            ? `<div class="mini-art"><img src="${escapeHtml(spNow.artUrl)}" alt="" /></div>`
+            : `<div class="mini-art" style="background:linear-gradient(135deg,#1db954,#064e3b);"></div>`;
+          compactLayer.innerHTML = `
+            ${artHtml}
+            <div class="eq ${spNow.isPlaying ? "" : "paused"}">
+              <span style="background:#1db954"></span>
+              <span style="background:#1db954"></span>
+              <span style="background:#1db954"></span>
+              <span style="background:#1db954"></span>
+            </div>`;
+        } else {
+          compactLayer.innerHTML = `
+            <div class="mini-art" style="background:${t.bg};"></div>
+            <div class="eq ${state.isPlaying ? "" : "paused"}">
+              <span style="background:${t.accent}"></span>
+              <span style="background:${t.accent}"></span>
+              <span style="background:${t.accent}"></span>
+              <span style="background:${t.accent}"></span>
+            </div>`;
+        }
       } else if (state.mode === "timer") {
         compactLayer.innerHTML = `
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
@@ -987,17 +1572,90 @@
     }
 
     function renderExpanded() {
-      const t = currentTrack();
-      const pct = Math.min(100, (state.elapsed / Math.max(t.dur, 1)) * 100);
       if (state.mode === "music") {
+        if (usingSpotify()) {
+          const pct = spNow.dur > 0 ? Math.min(100, (spNow.elapsed / spNow.dur) * 100) : 0;
+          const cover = spNow.artUrl
+            ? `<div class="cover-lg"><img src="${escapeHtml(spNow.artUrl)}" alt="" /></div>`
+            : `<div class="cover-lg" style="background:linear-gradient(135deg,#1db954,#064e3b);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1 .25c-2.8-1.7-6.3-2.1-10.4-1.1a.75.75 0 1 1-.35-1.46c4.5-1 8.4-.6 11.5 1.3a.75.75 0 0 1 .25 1.01zm1.2-2.7a.94.94 0 0 1-1.3.3c-3.2-1.95-8-2.5-11.8-1.36a.94.94 0 1 1-.55-1.8c4.3-1.3 9.6-.68 13.3 1.56a.94.94 0 0 1 .35 1.3zm.1-2.8C14.1 8.65 7.8 8.44 4.16 9.55a1.12 1.12 0 1 1-.65-2.15c4.2-1.27 11.1-1.02 15.5 1.58a1.12 1.12 0 1 1-1.1 1.92z"/></svg>
+              </div>`;
+          const bottomControls = spCfg.isPremium
+            ? `<div class="music-main-ctrls">
+                <button class="icon-btn" id="spPrev" aria-label="Prev">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                </button>
+                <button class="icon-btn" id="spPlay" aria-label="Play or Pause">
+                  ${spNow.isPlaying
+                    ? `<svg width="23" height="23" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`
+                    : `<svg width="23" height="23" viewBox="0 0 24 24" fill="#fff"><path d="M7 4v16l13-8z"/></svg>`}
+                </button>
+                <button class="icon-btn" id="spNext" aria-label="Next">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
+                </button>
+              </div>`
+            : `<span class="free-badge">${spNow.isPlaying ? "● Live • Free" : "Paused • Free"}</span>
+               <a class="pick-btn spotify-solid" href="${escapeHtml(spNow.trackUrl)}" target="_blank" rel="noopener" id="openSpLink">Buka Spotify ↗</a>`;
+
+          expandedLayer.innerHTML = `
+            <div class="music-top">
+              ${cover}
+              <div class="music-meta">
+                <div class="track-title">${escapeHtml(spNow.title)}</div>
+                <div class="track-artist">${escapeHtml(spNow.artist)}</div>
+              </div>
+              <div class="eq ${spNow.isPlaying ? "" : "paused"}">
+                <span style="background:#1db954"></span>
+                <span style="background:#1db954"></span>
+                <span style="background:#1db954"></span>
+                <span style="background:#1db954"></span>
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-bar" id="progBar">
+                <div class="progress-fill spotify" id="progFill" style="width:${pct}%;"></div>
+              </div>
+              <div class="progress-times">
+                <span id="timeCur">${spNow.dur ? fmt(spNow.elapsed) : "0:00"}</span>
+                <span id="timeLeft">${spNow.dur ? `-${fmt(Math.max(0, spNow.dur - spNow.elapsed))}` : "Spotify"}</span>
+              </div>
+            </div>
+            <div class="music-ctrls">
+              <button class="pick-btn spotify-btn" id="spSetBtn">Spotify ✓</button>
+              ${bottomControls}
+            </div>`;
+
+          expandedLayer.querySelector("#spSetBtn").onclick = (e) => { e.stopPropagation(); openSpotifyModal(); };
+          const openLink = expandedLayer.querySelector("#openSpLink");
+          if (openLink) openLink.onclick = (e) => { e.stopPropagation(); };
+          if (spCfg.isPremium) {
+            expandedLayer.querySelector("#spPrev").onclick = (e) => { e.stopPropagation(); spotifyCommand("POST", "previous"); };
+            expandedLayer.querySelector("#spNext").onclick = (e) => { e.stopPropagation(); spotifyCommand("POST", "next"); };
+            expandedLayer.querySelector("#spPlay").onclick = (e) => { e.stopPropagation(); spotifyCommand("PUT", spNow.isPlaying ? "pause" : "play"); };
+            expandedLayer.querySelector("#progBar").onclick = (e) => {
+              e.stopPropagation();
+              if (!spNow.dur) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+              const ms = Math.round(ratio * spNow.dur * 1000);
+              spNow.elapsed = ms / 1000;
+              updateTicks();
+              spotifyCommand("PUT", `seek?position_ms=${ms}`);
+            };
+          }
+          return;
+        }
+
+        const t = currentTrack();
+        const pct = Math.min(100, (state.elapsed / Math.max(t.dur, 1)) * 100);
         expandedLayer.innerHTML = `
           <div class="music-top">
             <div class="cover-lg" style="background:${t.bg};">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
             </div>
             <div class="music-meta">
-              <div class="track-title">${t.title}</div>
-              <div class="track-artist">${t.artist}</div>
+              <div class="track-title">${escapeHtml(t.title)}</div>
+              <div class="track-artist">${escapeHtml(t.artist)}</div>
             </div>
             <div class="eq ${state.isPlaying ? "" : "paused"}">
               <span style="background:${t.accent}"></span>
@@ -1016,38 +1674,30 @@
             </div>
           </div>
           <div class="music-ctrls">
-            <button class="pick-btn" id="pickMusicBtn">${t.isReal ? "Ganti MP3" : "+ Pilih MP3"}</button>
+            <div class="src-pills">
+              <button class="pick-btn spotify-btn" id="spCardBtn">Spotify</button>
+              <button class="pick-btn" id="pickMusicBtn">${t.isReal ? "MP3" : "+ MP3"}</button>
+            </div>
             <div class="music-main-ctrls">
               <button class="icon-btn" id="prevBtn" aria-label="Prev">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
               </button>
               <button class="icon-btn" id="playBtn" aria-label="Play or Pause">
                 ${state.isPlaying
-                  ? `<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`
-                  : `<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M7 4v16l13-8z"/></svg>`}
+                  ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`
+                  : `<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M7 4v16l13-8z"/></svg>`}
               </button>
               <button class="icon-btn" id="nextBtn" aria-label="Next">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
               </button>
             </div>
           </div>`;
 
-        expandedLayer.querySelector("#pickMusicBtn").onclick = (e) => {
-          e.stopPropagation();
-          audioPicker.click();
-        };
-        expandedLayer.querySelector("#prevBtn").onclick = (e) => {
-          e.stopPropagation();
-          loadTrack(state.trackIdx - 1, true);
-        };
-        expandedLayer.querySelector("#nextBtn").onclick = (e) => {
-          e.stopPropagation();
-          loadTrack(state.trackIdx + 1, true);
-        };
-        expandedLayer.querySelector("#playBtn").onclick = (e) => {
-          e.stopPropagation();
-          togglePlay();
-        };
+        expandedLayer.querySelector("#spCardBtn").onclick = (e) => { e.stopPropagation(); openSpotifyModal(); };
+        expandedLayer.querySelector("#pickMusicBtn").onclick = (e) => { e.stopPropagation(); audioPicker.click(); };
+        expandedLayer.querySelector("#prevBtn").onclick = (e) => { e.stopPropagation(); loadTrack(state.trackIdx - 1, true); };
+        expandedLayer.querySelector("#nextBtn").onclick = (e) => { e.stopPropagation(); loadTrack(state.trackIdx + 1, true); };
+        expandedLayer.querySelector("#playBtn").onclick = (e) => { e.stopPropagation(); togglePlay(); };
         expandedLayer.querySelector("#progBar").onclick = (e) => {
           e.stopPropagation();
           const rect = e.currentTarget.getBoundingClientRect();
@@ -1079,42 +1729,23 @@
           </div>`;
 
         const stopBtn = expandedLayer.querySelector("#tStop");
-        if (stopBtn) {
-          stopBtn.onclick = (e) => {
-            e.stopPropagation();
-            stopAlarm();
-            state.timerRem = 60;
-            render();
-          };
-        }
+        if (stopBtn) stopBtn.onclick = (e) => { e.stopPropagation(); stopAlarm(); state.timerRem = 60; render(); };
         const tgl = expandedLayer.querySelector("#tToggle");
-        if (tgl) {
-          tgl.onclick = (e) => {
-            e.stopPropagation();
-            unlockAudio();
-            if (state.timerRem <= 0) state.timerRem = 60;
-            state.timerRunning = !state.timerRunning;
-            render();
-          };
-        }
-        expandedLayer.querySelector("#tReset").onclick = (e) => {
+        if (tgl) tgl.onclick = (e) => {
           e.stopPropagation();
-          stopAlarm();
-          state.timerRem = 155;
-          state.timerRunning = false;
+          unlockAudio();
+          if (state.timerRem <= 0) state.timerRem = 60;
+          state.timerRunning = !state.timerRunning;
           render();
         };
+        expandedLayer.querySelector("#tReset").onclick = (e) => { e.stopPropagation(); stopAlarm(); state.timerRem = 155; state.timerRunning = false; render(); };
         expandedLayer.querySelectorAll(".preset-chip").forEach((chip) => {
           chip.onclick = (e) => {
             e.stopPropagation();
             unlockAudio();
             stopAlarm();
-            if (chip.dataset.add) {
-              state.timerRem += Number(chip.dataset.add);
-            } else {
-              state.timerRem = Number(chip.dataset.sec);
-              state.timerRunning = true;
-            }
+            if (chip.dataset.add) state.timerRem += Number(chip.dataset.add);
+            else { state.timerRem = Number(chip.dataset.sec); state.timerRunning = true; }
             render();
           };
         });
@@ -1135,21 +1766,10 @@
           </div>`;
         expandedLayer.querySelector("#cDecline").onclick = (e) => {
           e.stopPropagation();
-          state.callAccepted = false;
-          state.callSec = 0;
-          state.expanded = false;
-          state.mode = "idle";
-          render();
+          state.callAccepted = false; state.callSec = 0; state.expanded = false; state.mode = "idle"; render();
         };
         const acc = expandedLayer.querySelector("#cAccept");
-        if (acc) {
-          acc.onclick = (e) => {
-            e.stopPropagation();
-            state.callAccepted = true;
-            state.callSec = 0;
-            render();
-          };
-        }
+        if (acc) acc.onclick = (e) => { e.stopPropagation(); state.callAccepted = true; state.callSec = 0; render(); };
       } else if (state.mode === "charging") {
         expandedLayer.innerHTML = `
           <div class="row-between" style="margin-bottom:10px;">
@@ -1180,14 +1800,22 @@
     }
 
     function updateTicks() {
-      const t = currentTrack();
       const pf = document.getElementById("progFill");
       const tc = document.getElementById("timeCur");
       const tl = document.getElementById("timeLeft");
-      if (pf && tc && tl) {
-        pf.style.width = `${Math.min(100, (state.elapsed / Math.max(t.dur, 1)) * 100)}%`;
-        tc.textContent = fmt(state.elapsed);
-        tl.textContent = `-${fmt(Math.max(0, t.dur - state.elapsed))}`;
+      if (state.mode === "music" && usingSpotify()) {
+        if (pf && tc && tl) {
+          pf.style.width = `${spNow.dur > 0 ? Math.min(100, (spNow.elapsed / spNow.dur) * 100) : 0}%`;
+          tc.textContent = spNow.dur ? fmt(spNow.elapsed) : "0:00";
+          tl.textContent = spNow.dur ? `-${fmt(Math.max(0, spNow.dur - spNow.elapsed))}` : "Spotify";
+        }
+      } else if (state.mode === "music") {
+        const t = currentTrack();
+        if (pf && tc && tl) {
+          pf.style.width = `${Math.min(100, (state.elapsed / Math.max(t.dur, 1)) * 100)}%`;
+          tc.textContent = fmt(state.elapsed);
+          tl.textContent = `-${fmt(Math.max(0, t.dur - state.elapsed))}`;
+        }
       }
       const wt = document.getElementById("wingTimer");
       const et = document.getElementById("expTimer");
@@ -1201,6 +1829,7 @@
 
     function render() {
       applyCalib();
+      updateSpotifyBar();
       const spec = SPECS[state.mode];
       const exp = state.expanded && state.mode !== "idle";
       const maxW = Math.min(window.innerWidth - 28, 376);
@@ -1220,7 +1849,7 @@
       notchAnchor.classList.toggle("ringing", state.mode === "call" && !state.callAccepted);
       appRoot.classList.toggle("desk-mode", state.deskMode);
 
-      ambientGlow.style.background = spec.glow;
+      ambientGlow.style.background = (state.mode === "music" && usingSpotify()) ? "#1db954" : spec.glow;
       ambientGlow.style.opacity = exp ? "0.46" : (state.mode === "idle" ? "0.10" : "0.28");
 
       renderCompact();
@@ -1241,7 +1870,7 @@
       });
     }
 
-    // Touch swipe & tap on notch
+    // Events
     let touchStartY = null;
     notchAnchor.addEventListener("touchstart", (e) => {
       unlockAudio();
@@ -1262,7 +1891,6 @@
       render();
     });
 
-    // Tap empty background to exit Jam Meja mode
     appRoot.addEventListener("click", (e) => {
       if (state.deskMode && e.target === appRoot) {
         state.deskMode = false;
@@ -1296,64 +1924,75 @@
       render();
     });
 
-    guideBtn.addEventListener("click", () => {
-      state.showGuide = !state.showGuide;
-      render();
-    });
+    guideBtn.addEventListener("click", () => { state.showGuide = !state.showGuide; render(); });
+    calibBtn.addEventListener("click", () => { state.showCalib = !state.showCalib; render(); });
+    offsetYInput.addEventListener("input", () => { calib.offsetY = Number(offsetYInput.value); render(); });
+    widthBonusInput.addEventListener("input", () => { calib.widthBonus = Number(widthBonusInput.value); render(); });
+    resetCalibBtn.addEventListener("click", () => { calib = { ...DEFAULT_CALIB }; render(); });
 
-    calibBtn.addEventListener("click", () => {
-      state.showCalib = !state.showCalib;
-      render();
+    // Spotify Modal Events
+    spOpenBtn.addEventListener("click", openSpotifyModal);
+    spCloseBtn.addEventListener("click", closeSpotifyModal);
+    spModal.addEventListener("click", (e) => { if (e.target === spModal) closeSpotifyModal(); });
+    spCopyUriBtn.addEventListener("click", async () => {
+      const uri = getRedirectUri();
+      try {
+        await navigator.clipboard.writeText(uri);
+        spCopyUriBtn.textContent = "Copied!";
+        setTimeout(() => { spCopyUriBtn.textContent = "Copy"; }, 1400);
+      } catch (_) {
+        showModalMsg("Tahan teks URI di samping lalu pilih Copy.", true);
+      }
     });
-
-    offsetYInput.addEventListener("input", () => {
-      calib.offsetY = Number(offsetYInput.value);
-      render();
-    });
-    widthBonusInput.addEventListener("input", () => {
-      calib.widthBonus = Number(widthBonusInput.value);
-      render();
-    });
-    resetCalibBtn.addEventListener("click", () => {
-      calib = { ...DEFAULT_CALIB };
-      render();
-    });
+    spConnectBtn.addEventListener("click", startSpotifyLogin);
+    spDisconnectBtn.addEventListener("click", disconnectSpotify);
 
     window.addEventListener("resize", render);
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && state.deskMode) setWakeLock(true);
+      if (document.visibilityState === "visible") {
+        if (state.deskMode) setWakeLock(true);
+        if (spNow.connected) pollSpotify();
+      }
     });
 
     // Live 1s ticker
     setInterval(() => {
       updateClock();
-      const t = currentTrack();
-      if (!t.isReal && state.isPlaying) {
-        if (state.elapsed < t.dur) state.elapsed += 1;
-        else {
-          state.trackIdx = (state.trackIdx + 1) % tracks.length;
-          state.elapsed = 0;
-          if (state.mode === "music") render();
+      if (usingSpotify()) {
+        if (spNow.hasTrack && spNow.isPlaying && spNow.elapsed < spNow.dur) {
+          spNow.elapsed = Math.min(spNow.dur, spNow.elapsed + 1);
+        }
+      } else {
+        const t = currentTrack();
+        if (!t.isReal && state.isPlaying) {
+          if (state.elapsed < t.dur) state.elapsed += 1;
+          else {
+            state.trackIdx = (state.trackIdx + 1) % tracks.length;
+            state.elapsed = 0;
+            if (state.mode === "music") render();
+          }
         }
       }
       if (state.timerRunning) {
-        if (state.timerRem > 1) {
-          state.timerRem -= 1;
-        } else {
-          state.timerRem = 0;
-          startAlarm();
-        }
+        if (state.timerRem > 1) state.timerRem -= 1;
+        else { state.timerRem = 0; startAlarm(); }
       }
       if (state.callAccepted) state.callSec += 1;
       updateTicks();
     }, 1000);
 
-    // Offline Service Worker (HTTPS or localhost)
+    // Spotify poll every 2.5s when connected
+    setInterval(pollSpotify, 2500);
+
+    // Offline Service Worker
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
     render();
+    handleSpotifyCallback().then(() => {
+      if (spNow.connected) pollSpotify();
+    });
   </script>
 </body>
 </html>
