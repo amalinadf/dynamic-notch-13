@@ -1,4 +1,4 @@
-const CACHE_NAME = "dynamic-notch-13-v3";
+const CACHE_NAME = "dynamic-notch-13-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -24,8 +24,8 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  // Never intercept cross-origin requests (Spotify API / Auth / album art) or OAuth callbacks
-  if (url.origin !== self.location.origin || url.searchParams.has("code") || url.searchParams.has("error")) {
+  // Never intercept cross-origin requests (ListenBrainz API / external assets)
+  if (url.origin !== self.location.origin) {
     return;
   }
   event.respondWith(

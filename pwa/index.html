@@ -20,6 +20,8 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --notch-offset-y: 52px;
       --spotify: #1db954;
+      --lb: #eb743b;
+      --lb-blue: #353070;
     }
 
     * {
@@ -217,12 +219,6 @@
       align-items: center;
       justify-content: center;
     }
-    .mini-art img, .cover-lg img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
 
     .eq {
       display: flex;
@@ -306,6 +302,9 @@
     .progress-fill.spotify {
       background: var(--spotify);
     }
+    .progress-fill.lb-idle {
+      background: var(--lb);
+    }
     .progress-times {
       display: flex;
       justify-content: space-between;
@@ -364,23 +363,24 @@
       text-decoration: none;
     }
     .pick-btn:active { transform: scale(0.94); }
-    .pick-btn.spotify-btn {
-      background: rgba(29, 185, 84, 0.18);
-      border-color: rgba(29, 185, 84, 0.45);
-      color: #6ee7a0;
+    .pick-btn.lb-btn {
+      background: rgba(235, 116, 59, 0.18);
+      border-color: rgba(235, 116, 59, 0.45);
+      color: #fdba74;
     }
     .pick-btn.spotify-solid {
       background: var(--spotify);
       border-color: transparent;
       color: #052e16;
     }
-    .free-badge {
+    .status-badge {
       font-size: 10.5px;
-      color: rgba(255, 255, 255, 0.56);
+      color: rgba(255, 255, 255, 0.62);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .status-badge.live { color: #6ee7a0; }
 
     .row-between {
       display: flex;
@@ -571,8 +571,8 @@
     }
     .pill-btn:disabled { opacity: 0.4; }
 
-    /* Spotify quick bar inside dock */
-    .spotify-row {
+    /* ListenBrainz quick bar inside dock */
+    .lb-row {
       margin-top: 8px;
       display: flex;
       align-items: center;
@@ -580,22 +580,29 @@
       gap: 8px;
       padding: 8px 12px;
       border-radius: 14px;
-      background: rgba(29, 185, 84, 0.10);
-      border: 1px solid rgba(29, 185, 84, 0.28);
+      background: rgba(235, 116, 59, 0.10);
+      border: 1px solid rgba(235, 116, 59, 0.28);
       font-size: 12px;
     }
-    .sp-dot {
+    .lb-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: #71717a;
       flex: 0 0 auto;
     }
-    .sp-dot.on {
+    .lb-dot.live {
       background: var(--spotify);
       box-shadow: 0 0 8px rgba(29, 185, 84, 0.75);
     }
-    .sp-label {
+    .lb-dot.idle {
+      background: var(--lb);
+      box-shadow: 0 0 8px rgba(235, 116, 59, 0.55);
+    }
+    .lb-dot.err {
+      background: #ef4444;
+    }
+    .lb-label {
       flex: 1;
       min-width: 0;
       white-space: nowrap;
@@ -604,10 +611,10 @@
       color: rgba(255, 255, 255, 0.88);
       font-weight: 550;
     }
-    .sp-action {
+    .lb-action {
       border: none;
-      background: var(--spotify);
-      color: #052e16;
+      background: var(--lb);
+      color: #1c0c04;
       font-size: 11px;
       font-weight: 700;
       padding: 5px 11px;
@@ -615,7 +622,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .sp-action.ghost {
+    .lb-action.ghost {
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
     }
@@ -664,7 +671,7 @@
       white-space: nowrap;
     }
 
-    /* Spotify Setup Modal */
+    /* ListenBrainz Setup Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -730,27 +737,6 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
-    .uri-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 8px 10px;
-      margin-bottom: 12px;
-    }
-    .uri-text {
-      flex: 1;
-      font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 11px;
-      color: #d4d4d8;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      user-select: all;
-      -webkit-user-select: all;
-    }
     .text-input {
       width: 100%;
       background: rgba(255, 255, 255, 0.07);
@@ -759,23 +745,13 @@
       padding: 11px 12px;
       color: #fff;
       font-family: ui-monospace, SFMono-Regular, monospace;
-      font-size: 12.5px;
+      font-size: 13px;
       outline: none;
       margin-bottom: 10px;
       user-select: text;
       -webkit-user-select: text;
     }
-    .text-input:focus { border-color: var(--spotify); }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.78);
-      margin-bottom: 14px;
-      cursor: pointer;
-    }
-    .check-row input { accent-color: var(--spotify); width: 15px; height: 15px; }
+    .text-input:focus { border-color: var(--lb); }
     .modal-msg {
       font-size: 11.5px;
       line-height: 1.4;
@@ -788,18 +764,18 @@
       display: flex;
       gap: 8px;
     }
-    .btn-primary-sp {
+    .btn-primary-lb {
       flex: 1;
       border: none;
       border-radius: 999px;
       padding: 12px;
-      background: var(--spotify);
-      color: #052e16;
+      background: var(--lb);
+      color: #1c0c04;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-secondary-sp {
+    .btn-secondary-lb {
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 999px;
       padding: 12px 16px;
@@ -839,7 +815,7 @@
     <!-- Live Lock Screen / Desk Clock -->
     <div class="clock-section">
       <div class="lock-date" id="lockDate">Jumat, 1 Januari</div>
-      <div class="lock-time" id="lockTime">20:46</div>
+      <div class="lock-time" id="lockTime">21:37</div>
       <div class="desk-hint">Ketuk layar buat munculin kontrol lagi</div>
       <div class="install-tip" id="installTip">
         Biar full-screen &amp; offline: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>, lalu buka dari ikonnya.
@@ -883,11 +859,11 @@
           <button class="pill-btn" id="calibBtn">Kalibrasi</button>
         </div>
 
-        <!-- Spotify Connect Bar -->
-        <div class="spotify-row" id="spotifyRow">
-          <span class="sp-dot" id="spDot"></span>
-          <span class="sp-label" id="spLabel">Spotify belum terhubung</span>
-          <button class="sp-action" id="spOpenBtn">Connect</button>
+        <!-- ListenBrainz Quick Bar -->
+        <div class="lb-row" id="lbRow">
+          <span class="lb-dot" id="lbDot"></span>
+          <span class="lb-label" id="lbLabel">ListenBrainz belum diset</span>
+          <button class="lb-action" id="lbOpenBtn">Connect</button>
         </div>
 
         <div class="calib-panel" id="calibPanel">
@@ -910,57 +886,56 @@
     </div>
   </div>
 
-  <!-- Spotify PKCE Setup Modal -->
-  <div class="modal-backdrop" id="spModal">
+  <!-- ListenBrainz Setup Modal -->
+  <div class="modal-backdrop" id="lbModal">
     <div class="modal-sheet">
       <div class="modal-head">
         <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="#1db954"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1 .25c-2.8-1.7-6.3-2.1-10.4-1.1a.75.75 0 1 1-.35-1.46c4.5-1 8.4-.6 11.5 1.3a.75.75 0 0 1 .25 1.01zm1.2-2.7a.94.94 0 0 1-1.3.3c-3.2-1.95-8-2.5-11.8-1.36a.94.94 0 1 1-.55-1.8c4.3-1.3 9.6-.68 13.3 1.56a.94.94 0 0 1 .35 1.3zm.1-2.8C14.1 8.65 7.8 8.44 4.16 9.55a1.12 1.12 0 1 1-.65-2.15c4.2-1.27 11.1-1.02 15.5 1.58a1.12 1.12 0 1 1-1.1 1.92z"/></svg>
-          <span>Connect Spotify</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon points="12,2 4,7 4,17 12,22" fill="#353070"/>
+            <polygon points="12,2 20,7 20,17 12,22" fill="#eb743b"/>
+          </svg>
+          <span>ListenBrainz</span>
         </div>
-        <button class="modal-close" id="spCloseBtn" aria-label="Close">✕</button>
+        <button class="modal-close" id="lbCloseBtn" aria-label="Close">✕</button>
       </div>
 
       <ol class="modal-steps">
-        <li>Buka <strong>developer.spotify.com/dashboard</strong> → <strong>Create app</strong>.</li>
-        <li>Paste <strong>Redirect URI</strong> di bawah &amp; tambahin email Spotify lu di <em>User Management</em>.</li>
-        <li>Tempel <strong>Client ID</strong> (bukan Client Secret!) lalu tap Connect.</li>
+        <li>Tanpa API key, tanpa OAuth &amp; bebas error <strong>403</strong> Spotify.</li>
+        <li>Masukkan <strong>username ListenBrainz</strong> publik lu (default kosong, disimpan di HP).</li>
+        <li>Otomatis cek lagu yang sedang diputar (<code>playing-now</code>), fallback ke riwayat terakhir (<code>listens?count=1</code>).</li>
       </ol>
 
-      <label class="field-label">Redirect URI</label>
-      <div class="uri-box">
-        <span class="uri-text" id="spUriText"></span>
-        <button class="link-btn" id="spCopyUriBtn" type="button">Copy</button>
-      </div>
+      <label class="field-label" for="lbUsernameInput">Username ListenBrainz</label>
+      <input class="text-input" id="lbUsernameInput" type="text" placeholder="contoh: namalu_lb" autocomplete="off" autocapitalize="none" spellcheck="false" />
 
-      <label class="field-label" for="spClientId">Spotify Client ID</label>
-      <input class="text-input" id="spClientId" type="text" placeholder="contoh: a1b2c3d4e5f6..." autocomplete="off" spellcheck="false" />
-
-      <label class="check-row">
-        <input type="checkbox" id="spPremiumChk" />
-        <span>Akun Spotify Premium (aktifkan kontrol Play/Pause/Skip)</span>
-      </label>
-
-      <div class="modal-msg" id="spModalMsg"></div>
+      <div class="modal-msg" id="lbModalMsg"></div>
 
       <div class="modal-actions">
-        <button class="btn-primary-sp" id="spConnectBtn" type="button">Connect Spotify</button>
-        <button class="btn-secondary-sp" id="spDisconnectBtn" type="button" style="display:none;">Putuskan</button>
+        <button class="btn-primary-lb" id="lbSaveBtn" type="button">Simpan &amp; Cek</button>
+        <button class="btn-secondary-lb" id="lbDisconnectBtn" type="button" style="display:none;">Putuskan</button>
       </div>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = "dynamic_notch_13_calib_v2";
-    const SP_CFG_KEY = "dynamic_notch_13_sp_cfg_v1";
-    const SP_TOK_KEY = "dynamic_notch_13_sp_tok_v1";
-    const SP_VERIFIER_KEY = "dynamic_notch_13_sp_verifier";
+    const LB_USER_KEY = "dynamic_notch_13_lb_user_v1";
     const DEFAULT_CALIB = { offsetY: 52, widthBonus: -40 };
+    const LB_API = "https://api.listenbrainz.org/1/user";
+
+    // Clean up obsolete Spotify PKCE keys if present
+    try {
+      localStorage.removeItem("dynamic_notch_13_sp_cfg_v1");
+      localStorage.removeItem("dynamic_notch_13_sp_tok_v1");
+      localStorage.removeItem("dynamic_notch_13_sp_verifier");
+      sessionStorage.removeItem("dynamic_notch_13_sp_verifier");
+    } catch (_) {}
 
     const DEMO_TRACKS = [
-      { title: "Midnight Jakarta", artist: "Demo • Connect Spotify / Pilih MP3", dur: 214, bg: "linear-gradient(135deg,#fc5c80,#6b38eb)", accent: "#ff4a70", isReal: false },
-      { title: "Hujan di Kemang", artist: "Demo • Connect Spotify / Pilih MP3", dur: 196, bg: "linear-gradient(135deg,#24a6fa,#19479e)", accent: "#38bdf8", isReal: false },
-      { title: "Kopi Susu 02:00", artist: "Demo • Connect Spotify / Pilih MP3", dur: 182, bg: "linear-gradient(135deg,#ff992e,#d93d38)", accent: "#fb923c", isReal: false }
+      { title: "Midnight Jakarta", artist: "Demo • Set ListenBrainz / Pilih MP3", dur: 214, bg: "linear-gradient(135deg,#fc5c80,#6b38eb)", accent: "#ff4a70", isReal: false },
+      { title: "Hujan di Kemang", artist: "Demo • Set ListenBrainz / Pilih MP3", dur: 196, bg: "linear-gradient(135deg,#24a6fa,#19479e)", accent: "#38bdf8", isReal: false },
+      { title: "Kopi Susu 02:00", artist: "Demo • Set ListenBrainz / Pilih MP3", dur: 182, bg: "linear-gradient(135deg,#ff992e,#d93d38)", accent: "#fb923c", isReal: false }
     ];
 
     const LOCAL_GRADIENTS = [
@@ -988,27 +963,26 @@
       }
     } catch (_) {}
 
-    // Load Spotify config & tokens (Client ID stays only in user's browser localStorage!)
-    let spCfg = { clientId: "", isPremium: false };
-    let spTok = null;
+    // Load saved ListenBrainz username (default empty)
+    let lbUsername = "";
     try {
-      const c = JSON.parse(localStorage.getItem(SP_CFG_KEY) || "null");
-      if (c && typeof c.clientId === "string") spCfg = { clientId: c.clientId, isPremium: Boolean(c.isPremium) };
-      spTok = JSON.parse(localStorage.getItem(SP_TOK_KEY) || "null");
+      lbUsername = (localStorage.getItem(LB_USER_KEY) || "").trim();
     } catch (_) {}
 
-    let spNow = {
-      connected: Boolean(spTok && spTok.access_token),
+    let lbNow = {
       hasTrack: false,
-      title: "Belum ada lagu diputar",
-      artist: "Play lagu di app Spotify dulu",
-      artUrl: "",
-      trackUrl: "https://open.spotify.com/",
+      isPlayingNow: false,
+      title: "Belum ada riwayat lagu",
+      artist: "Play lagu dulu biar terdeteksi",
+      originUrl: "",
       dur: 0,
       elapsed: 0,
-      isPlaying: false,
-      statusText: "",
-      retryUntil: 0
+      startedAt: 0,
+      listenedAt: 0,
+      trackKey: "",
+      error: "",
+      retryUntil: 0,
+      polling: false
     };
 
     let tracks = [...DEMO_TRACKS];
@@ -1054,23 +1028,16 @@
     const lockDate = document.getElementById("lockDate");
     const lockTime = document.getElementById("lockTime");
 
-    // Spotify DOM refs
-    const spDot = document.getElementById("spDot");
-    const spLabel = document.getElementById("spLabel");
-    const spOpenBtn = document.getElementById("spOpenBtn");
-    const spModal = document.getElementById("spModal");
-    const spCloseBtn = document.getElementById("spCloseBtn");
-    const spUriText = document.getElementById("spUriText");
-    const spCopyUriBtn = document.getElementById("spCopyUriBtn");
-    const spClientId = document.getElementById("spClientId");
-    const spPremiumChk = document.getElementById("spPremiumChk");
-    const spModalMsg = document.getElementById("spModalMsg");
-    const spConnectBtn = document.getElementById("spConnectBtn");
-    const spDisconnectBtn = document.getElementById("spDisconnectBtn");
-
-    function getRedirectUri() {
-      return window.location.origin + window.location.pathname;
-    }
+    // ListenBrainz DOM refs
+    const lbDot = document.getElementById("lbDot");
+    const lbLabel = document.getElementById("lbLabel");
+    const lbOpenBtn = document.getElementById("lbOpenBtn");
+    const lbModal = document.getElementById("lbModal");
+    const lbCloseBtn = document.getElementById("lbCloseBtn");
+    const lbUsernameInput = document.getElementById("lbUsernameInput");
+    const lbModalMsg = document.getElementById("lbModalMsg");
+    const lbSaveBtn = document.getElementById("lbSaveBtn");
+    const lbDisconnectBtn = document.getElementById("lbDisconnectBtn");
 
     function escapeHtml(str) {
       return String(str || "")
@@ -1080,271 +1047,225 @@
         .replace(/"/g, "&quot;");
     }
 
-    // --- Spotify PKCE Helpers ---
-    function randomString(length) {
-      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
-      const arr = new Uint8Array(length);
-      crypto.getRandomValues(arr);
-      return Array.from(arr, (b) => chars[b % chars.length]).join("");
+    function safeSpotifyUrl(originUrl, title, artist) {
+      const candidate = typeof originUrl === "string" ? originUrl.trim() : "";
+      if (/^https?:\/\//i.test(candidate)) return candidate;
+      const q = [title, artist].filter(Boolean).join(" ").trim();
+      return q ? `https://open.spotify.com/search/${encodeURIComponent(q)}` : "https://open.spotify.com/";
     }
 
-    async function sha256Base64Url(plain) {
-      const data = new TextEncoder().encode(plain);
-      const digest = await crypto.subtle.digest("SHA-256", data);
-      const bytes = new Uint8Array(digest);
-      let bin = "";
-      bytes.forEach((b) => { bin += String.fromCharCode(b); });
-      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    function formatRelative(unixSec) {
+      if (!unixSec) return "Terakhir diputar";
+      const diff = Math.max(0, Math.floor(Date.now() / 1000) - unixSec);
+      if (diff < 60) return "Baru saja";
+      if (diff < 3600) return `${Math.floor(diff / 60)} mnt lalu`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)} jam lalu`;
+      return `${Math.floor(diff / 86400)} hari lalu`;
     }
 
-    function saveSpCfg() {
-      try { localStorage.setItem(SP_CFG_KEY, JSON.stringify(spCfg)); } catch (_) {}
-    }
-
-    function saveSpTok(tok) {
-      spTok = tok;
-      spNow.connected = Boolean(tok && tok.access_token);
-      try {
-        if (tok) localStorage.setItem(SP_TOK_KEY, JSON.stringify(tok));
-        else localStorage.removeItem(SP_TOK_KEY);
-      } catch (_) {}
-      updateSpotifyBar();
+    function usingListenBrainz() {
+      return Boolean(lbUsername);
     }
 
     function showModalMsg(text, ok = false) {
-      spModalMsg.textContent = text || "";
-      spModalMsg.classList.toggle("ok", ok);
+      lbModalMsg.textContent = text || "";
+      lbModalMsg.classList.toggle("ok", ok);
     }
 
-    function openSpotifyModal() {
-      spUriText.textContent = getRedirectUri();
-      spClientId.value = spCfg.clientId || "";
-      spPremiumChk.checked = Boolean(spCfg.isPremium);
-      spDisconnectBtn.style.display = spNow.connected ? "inline-flex" : "none";
-      spConnectBtn.textContent = spNow.connected ? "Reconnect" : "Connect Spotify";
-      showModalMsg(spNow.connected ? "Terhubung ke Spotify!" : "", spNow.connected);
-      spModal.classList.add("open");
+    function openLbModal() {
+      lbUsernameInput.value = lbUsername;
+      lbDisconnectBtn.style.display = lbUsername ? "inline-flex" : "none";
+      if (lbNow.error) showModalMsg(lbNow.error, false);
+      else if (lbUsername && lbNow.hasTrack) showModalMsg(`Terhubung sebagai @${lbUsername}`, true);
+      else if (lbUsername) showModalMsg(`Menunggu data dari @${lbUsername}...`, true);
+      else showModalMsg("");
+      lbModal.classList.add("open");
     }
 
-    function closeSpotifyModal() {
-      spModal.classList.remove("open");
+    function closeLbModal() {
+      lbModal.classList.remove("open");
     }
 
-    function updateSpotifyBar() {
-      spDot.classList.toggle("on", spNow.connected);
-      if (spNow.connected) {
-        spLabel.textContent = spNow.hasTrack
-          ? `Spotify • ${spNow.title}`
-          : "Spotify terhubung (idle)";
-        spOpenBtn.textContent = "Atur";
-        spOpenBtn.classList.add("ghost");
+    function updateLbBar() {
+      lbDot.classList.remove("live", "idle", "err");
+      if (!lbUsername) {
+        lbLabel.textContent = "ListenBrainz belum diset";
+        lbOpenBtn.textContent = "Connect";
+        lbOpenBtn.classList.remove("ghost");
+        return;
+      }
+      lbOpenBtn.textContent = "Atur";
+      lbOpenBtn.classList.add("ghost");
+      if (lbNow.error) {
+        lbDot.classList.add("err");
+        lbLabel.textContent = lbNow.error;
+      } else if (lbNow.hasTrack && lbNow.isPlayingNow) {
+        lbDot.classList.add("live");
+        lbLabel.textContent = `Live • ${lbNow.title}`;
+      } else if (lbNow.hasTrack) {
+        lbDot.classList.add("idle");
+        lbLabel.textContent = `Terakhir • ${lbNow.title}`;
       } else {
-        spLabel.textContent = "Spotify belum terhubung";
-        spOpenBtn.textContent = "Connect";
-        spOpenBtn.classList.remove("ghost");
+        lbDot.classList.add("idle");
+        lbLabel.textContent = `@${lbUsername} (belum ada lagu)`;
       }
     }
 
-    async function startSpotifyLogin() {
-      const clientId = spClientId.value.trim();
-      if (!clientId) {
-        showModalMsg("Isi Spotify Client ID dulu ya.");
-        return;
+    function parseListenEntry(entry, isPlayingNow) {
+      const meta = (entry && entry.track_metadata) || {};
+      const info = meta.additional_info || {};
+      const title = (meta.track_name || "").trim() || "Unknown Track";
+      const artist = (meta.artist_name || "").trim() || "Unknown Artist";
+      const originUrl = typeof info.origin_url === "string" ? info.origin_url.trim() : "";
+      const durMs = Number(info.duration_ms);
+      const dur = Number.isFinite(durMs) && durMs > 0 ? durMs / 1000 : 0;
+      const listenedAt = Number(entry && entry.listened_at) || 0;
+      const key = `${isPlayingNow ? "now" : "last"}|${title}|${artist}|${dur}|${listenedAt}`;
+
+      if (key !== lbNow.trackKey) {
+        lbNow.trackKey = key;
+        lbNow.startedAt = Date.now();
+        lbNow.elapsed = 0;
       }
-      if (!window.crypto || !window.crypto.subtle) {
-        showModalMsg("PKCE butuh koneksi HTTPS (buka dari link Netlify).");
-        return;
-      }
-      spCfg = { clientId, isPremium: Boolean(spPremiumChk.checked) };
-      saveSpCfg();
 
-      const verifier = randomString(64);
-      const challenge = await sha256Base64Url(verifier);
-      try { sessionStorage.setItem(SP_VERIFIER_KEY, verifier); localStorage.setItem(SP_VERIFIER_KEY, verifier); } catch (_) {}
-
-      const scopes = ["user-read-currently-playing", "user-read-playback-state"];
-      if (spCfg.isPremium) scopes.push("user-modify-playback-state");
-
-      const params = new URLSearchParams({
-        response_type: "code",
-        client_id: clientId,
-        scope: scopes.join(" "),
-        code_challenge_method: "S256",
-        code_challenge: challenge,
-        redirect_uri: getRedirectUri()
-      });
-      window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+      lbNow.hasTrack = true;
+      lbNow.isPlayingNow = isPlayingNow;
+      lbNow.title = title;
+      lbNow.artist = artist;
+      lbNow.originUrl = originUrl;
+      lbNow.dur = dur;
+      lbNow.listenedAt = listenedAt;
+      lbNow.error = "";
     }
 
-    async function handleSpotifyCallback() {
-      const params = new URLSearchParams(window.location.search);
-      const err = params.get("error");
-      const code = params.get("code");
-      if (err) {
-        window.history.replaceState({}, "", getRedirectUri());
-        openSpotifyModal();
-        showModalMsg(`Login Spotify dibatalkan: ${err}`);
-        return;
+    async function fetchLbJson(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.status === 404) {
+        const err = new Error(`Username "${lbUsername}" tidak ditemukan`);
+        err.code = 404;
+        throw err;
       }
-      if (!code) return;
+      if (res.status === 429) {
+        const retrySec = Number(res.headers.get("Retry-After") || res.headers.get("X-RateLimit-Reset-In")) || 10;
+        lbNow.retryUntil = Date.now() + retrySec * 1000;
+        return null;
+      }
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      return res.json();
+    }
 
-      const verifier = sessionStorage.getItem(SP_VERIFIER_KEY) || localStorage.getItem(SP_VERIFIER_KEY);
-      window.history.replaceState({}, "", getRedirectUri());
-      if (!verifier || !spCfg.clientId) {
-        openSpotifyModal();
-        showModalMsg("Session login expired, coba tap Connect Spotify lagi.");
-        return;
-      }
+    async function pollListenBrainz(force = false) {
+      if (!lbUsername || lbNow.polling) return false;
+      if (!force && document.visibilityState !== "visible") return false;
+      if (!force && Date.now() < lbNow.retryUntil) return false;
+
+      lbNow.polling = true;
+      const encodedUser = encodeURIComponent(lbUsername);
+      const prevSig = `${lbNow.trackKey}|${lbNow.hasTrack}|${lbNow.isPlayingNow}|${lbNow.error}`;
 
       try {
-        const res = await fetch("https://accounts.spotify.com/api/token", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({
-            client_id: spCfg.clientId,
-            grant_type: "authorization_code",
-            code,
-            redirect_uri: getRedirectUri(),
-            code_verifier: verifier
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.access_token) {
-          throw new Error(data.error_description || data.error || "Token gagal diambil");
+        // 1. Poll currently playing
+        const nowData = await fetchLbJson(`${LB_API}/${encodedUser}/playing-now`);
+        const nowList = (nowData && nowData.payload && Array.isArray(nowData.payload.listens))
+          ? nowData.payload.listens
+          : [];
+        const nowEntry = nowList[0];
+
+        if (nowEntry && nowEntry.track_metadata && nowEntry.track_metadata.track_name) {
+          parseListenEntry(nowEntry, true);
+        } else if (nowData !== null) {
+          // 2. Fallback to most recent listen when idle
+          const lastData = await fetchLbJson(`${LB_API}/${encodedUser}/listens?count=1`);
+          const lastList = (lastData && lastData.payload && Array.isArray(lastData.payload.listens))
+            ? lastData.payload.listens
+            : [];
+          const lastEntry = lastList[0];
+          if (lastEntry && lastEntry.track_metadata && lastEntry.track_metadata.track_name) {
+            parseListenEntry(lastEntry, false);
+          } else if (lastData !== null) {
+            lbNow.hasTrack = false;
+            lbNow.isPlayingNow = false;
+            lbNow.title = "Belum ada riwayat lagu";
+            lbNow.artist = `Akun @${lbUsername} belum punya scrobble`;
+            lbNow.originUrl = "";
+            lbNow.dur = 0;
+            lbNow.elapsed = 0;
+            lbNow.listenedAt = 0;
+            lbNow.trackKey = "";
+            lbNow.error = "";
+          }
         }
-        try { sessionStorage.removeItem(SP_VERIFIER_KEY); localStorage.removeItem(SP_VERIFIER_KEY); } catch (_) {}
-        saveSpTok({
-          access_token: data.access_token,
-          refresh_token: data.refresh_token || "",
-          expires_at: Date.now() + (data.expires_in - 60) * 1000
-        });
+      } catch (e) {
+        lbNow.error = e.message || "Gagal memuat ListenBrainz";
+        if (e.code === 404) {
+          lbNow.retryUntil = Date.now() + 30000;
+        }
+      } finally {
+        lbNow.polling = false;
+      }
+
+      updateLbBar();
+      const nextSig = `${lbNow.trackKey}|${lbNow.hasTrack}|${lbNow.isPlayingNow}|${lbNow.error}`;
+      if (state.mode === "music") {
+        if (prevSig !== nextSig) render();
+        else updateTicks();
+      }
+      return !lbNow.error;
+    }
+
+    async function saveListenBrainzUser() {
+      const clean = lbUsernameInput.value.trim().replace(/^@+/, "");
+      if (!clean) {
+        showModalMsg("Isi username ListenBrainz dulu ya.");
+        return;
+      }
+      lbUsername = clean;
+      lbNow.trackKey = "";
+      lbNow.error = "";
+      lbNow.retryUntil = 0;
+      try { localStorage.setItem(LB_USER_KEY, lbUsername); } catch (_) {}
+      showModalMsg(`Mengecek @${lbUsername}...`, true);
+      lbDisconnectBtn.style.display = "inline-flex";
+
+      const ok = await pollListenBrainz(true);
+      if (ok) {
         state.mode = "music";
         state.expanded = true;
         render();
-        await pollSpotify();
-      } catch (e) {
-        openSpotifyModal();
-        showModalMsg(`Gagal connect: ${e.message}`);
+        showModalMsg(
+          lbNow.hasTrack
+            ? (lbNow.isPlayingNow ? `Live: ${lbNow.title}` : `Terakhir: ${lbNow.title}`)
+            : `Terhubung! Akun @${lbUsername} belum ada riwayat lagu.`,
+          true
+        );
+      } else {
+        showModalMsg(lbNow.error || "Gagal terhubung ke ListenBrainz.", false);
       }
     }
 
-    async function refreshSpotifyToken() {
-      if (!spTok || !spTok.refresh_token || !spCfg.clientId) {
-        saveSpTok(null);
-        return false;
-      }
-      try {
-        const res = await fetch("https://accounts.spotify.com/api/token", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams({
-            grant_type: "refresh_token",
-            refresh_token: spTok.refresh_token,
-            client_id: spCfg.clientId
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.access_token) {
-          saveSpTok(null);
-          return false;
-        }
-        saveSpTok({
-          access_token: data.access_token,
-          refresh_token: data.refresh_token || spTok.refresh_token,
-          expires_at: Date.now() + (data.expires_in - 60) * 1000
-        });
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    async function spotifyFetch(url, options = {}, retried = false) {
-      if (!spTok || !spTok.access_token) return null;
-      if (Date.now() >= (spTok.expires_at || 0)) {
-        const ok = await refreshSpotifyToken();
-        if (!ok) return null;
-      }
-      const res = await fetch(url, {
-        ...options,
-        headers: {
-          Authorization: `Bearer ${spTok.access_token}`,
-          ...(options.headers || {})
-        }
-      });
-      if (res.status === 401 && !retried) {
-        const ok = await refreshSpotifyToken();
-        if (ok) return spotifyFetch(url, options, true);
-        return null;
-      }
-      if (res.status === 429) {
-        const retrySec = Number(res.headers.get("Retry-After")) || 5;
-        spNow.retryUntil = Date.now() + retrySec * 1000;
-        return null;
-      }
-      return res;
-    }
-
-    async function pollSpotify() {
-      if (!spNow.connected || document.visibilityState !== "visible") return;
-      if (Date.now() < spNow.retryUntil) return;
-      try {
-        const res = await spotifyFetch("https://api.spotify.com/v1/me/player/currently-playing?additional_types=track,episode");
-        if (!res) return;
-        const prevSig = `${spNow.hasTrack}|${spNow.title}|${spNow.artist}|${spNow.isPlaying}|${spNow.artUrl}`;
-        if (res.status === 204) {
-          spNow.hasTrack = false;
-          spNow.isPlaying = false;
-          spNow.title = "Belum ada lagu diputar";
-          spNow.artist = "Play lagu di app Spotify dulu";
-          spNow.artUrl = "";
-          spNow.dur = 0;
-          spNow.elapsed = 0;
-          spNow.trackUrl = "https://open.spotify.com/";
-        } else if (res.ok) {
-          const data = await res.json();
-          const item = data && data.item;
-          if (item) {
-            spNow.hasTrack = true;
-            spNow.title = item.name || "Unknown";
-            spNow.artist = item.artists
-              ? item.artists.map((a) => a.name).join(", ")
-              : (item.show && item.show.name) || "Spotify";
-            const images = (item.album && item.album.images) || item.images || [];
-            spNow.artUrl = images.length ? (images[images.length >= 2 ? 1 : 0].url || "") : "";
-            spNow.trackUrl = (item.external_urls && item.external_urls.spotify) || "https://open.spotify.com/";
-            spNow.dur = Math.max(1, (item.duration_ms || 0) / 1000);
-            spNow.elapsed = (data.progress_ms || 0) / 1000;
-            spNow.isPlaying = Boolean(data.is_playing);
-          }
-        }
-        updateSpotifyBar();
-        const nextSig = `${spNow.hasTrack}|${spNow.title}|${spNow.artist}|${spNow.isPlaying}|${spNow.artUrl}`;
-        if (state.mode === "music") {
-          if (prevSig !== nextSig) render();
-          else updateTicks();
-        }
-      } catch (_) {}
-    }
-
-    async function spotifyCommand(method, endpoint) {
-      if (!spCfg.isPremium) return;
-      try {
-        await spotifyFetch(`https://api.spotify.com/v1/me/player/${endpoint}`, { method });
-        setTimeout(pollSpotify, 350);
-      } catch (_) {}
-    }
-
-    function disconnectSpotify() {
-      saveSpTok(null);
-      spNow.hasTrack = false;
-      spNow.isPlaying = false;
-      spNow.artUrl = "";
-      spNow.title = "Belum ada lagu diputar";
-      spNow.artist = "Play lagu di app Spotify dulu";
-      spDisconnectBtn.style.display = "none";
-      spConnectBtn.textContent = "Connect Spotify";
-      showModalMsg("Spotify diputuskan.", true);
+    function disconnectListenBrainz() {
+      lbUsername = "";
+      try { localStorage.removeItem(LB_USER_KEY); } catch (_) {}
+      lbNow = {
+        hasTrack: false,
+        isPlayingNow: false,
+        title: "Belum ada riwayat lagu",
+        artist: "Play lagu dulu biar terdeteksi",
+        originUrl: "",
+        dur: 0,
+        elapsed: 0,
+        startedAt: 0,
+        listenedAt: 0,
+        trackKey: "",
+        error: "",
+        retryUntil: 0,
+        polling: false
+      };
+      lbUsernameInput.value = "";
+      lbDisconnectBtn.style.display = "none";
+      showModalMsg("ListenBrainz diputuskan.", true);
       render();
     }
 
@@ -1425,7 +1346,6 @@
 
     // Local MP3 Player
     function currentTrack() { return tracks[state.trackIdx]; }
-    function usingSpotify() { return spNow.connected; }
 
     function loadTrack(idx, autoPlay) {
       state.trackIdx = (idx + tracks.length) % tracks.length;
@@ -1464,10 +1384,7 @@
           isReal: true
         };
       });
-      if (spNow.connected) {
-        // Let user listen to MP3 cleanly by pausing Spotify polling override temporarily
-        disconnectSpotify();
-      }
+      if (lbUsername) disconnectListenBrainz();
       loadTrack(0, true);
       audioPicker.value = "";
     });
@@ -1523,22 +1440,21 @@
     }
 
     function renderCompact() {
-      const isSp = usingSpotify();
       const t = currentTrack();
       if (state.mode === "idle") {
         compactLayer.innerHTML = "";
       } else if (state.mode === "music") {
-        if (isSp) {
-          const artHtml = spNow.artUrl
-            ? `<div class="mini-art"><img src="${escapeHtml(spNow.artUrl)}" alt="" /></div>`
-            : `<div class="mini-art" style="background:linear-gradient(135deg,#1db954,#064e3b);"></div>`;
+        if (usingListenBrainz()) {
+          const barColor = lbNow.isPlayingNow ? "#1db954" : "#eb743b";
           compactLayer.innerHTML = `
-            ${artHtml}
-            <div class="eq ${spNow.isPlaying ? "" : "paused"}">
-              <span style="background:#1db954"></span>
-              <span style="background:#1db954"></span>
-              <span style="background:#1db954"></span>
-              <span style="background:#1db954"></span>
+            <div class="mini-art" style="background:linear-gradient(135deg,#353070,#eb743b);">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </div>
+            <div class="eq ${lbNow.isPlayingNow ? "" : "paused"}">
+              <span style="background:${barColor}"></span>
+              <span style="background:${barColor}"></span>
+              <span style="background:${barColor}"></span>
+              <span style="background:${barColor}"></span>
             </div>`;
         } else {
           compactLayer.innerHTML = `
@@ -1573,76 +1489,51 @@
 
     function renderExpanded() {
       if (state.mode === "music") {
-        if (usingSpotify()) {
-          const pct = spNow.dur > 0 ? Math.min(100, (spNow.elapsed / spNow.dur) * 100) : 0;
-          const cover = spNow.artUrl
-            ? `<div class="cover-lg"><img src="${escapeHtml(spNow.artUrl)}" alt="" /></div>`
-            : `<div class="cover-lg" style="background:linear-gradient(135deg,#1db954,#064e3b);">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.75.75 0 0 1-1 .25c-2.8-1.7-6.3-2.1-10.4-1.1a.75.75 0 1 1-.35-1.46c4.5-1 8.4-.6 11.5 1.3a.75.75 0 0 1 .25 1.01zm1.2-2.7a.94.94 0 0 1-1.3.3c-3.2-1.95-8-2.5-11.8-1.36a.94.94 0 1 1-.55-1.8c4.3-1.3 9.6-.68 13.3 1.56a.94.94 0 0 1 .35 1.3zm.1-2.8C14.1 8.65 7.8 8.44 4.16 9.55a1.12 1.12 0 1 1-.65-2.15c4.2-1.27 11.1-1.02 15.5 1.58a1.12 1.12 0 1 1-1.1 1.92z"/></svg>
-              </div>`;
-          const bottomControls = spCfg.isPremium
-            ? `<div class="music-main-ctrls">
-                <button class="icon-btn" id="spPrev" aria-label="Prev">
-                  <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-                </button>
-                <button class="icon-btn" id="spPlay" aria-label="Play or Pause">
-                  ${spNow.isPlaying
-                    ? `<svg width="23" height="23" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`
-                    : `<svg width="23" height="23" viewBox="0 0 24 24" fill="#fff"><path d="M7 4v16l13-8z"/></svg>`}
-                </button>
-                <button class="icon-btn" id="spNext" aria-label="Next">
-                  <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
-                </button>
-              </div>`
-            : `<span class="free-badge">${spNow.isPlaying ? "● Live • Free" : "Paused • Free"}</span>
-               <a class="pick-btn spotify-solid" href="${escapeHtml(spNow.trackUrl)}" target="_blank" rel="noopener" id="openSpLink">Buka Spotify ↗</a>`;
+        if (usingListenBrainz()) {
+          const isLive = lbNow.isPlayingNow && lbNow.hasTrack;
+          const barColor = isLive ? "#1db954" : "#eb743b";
+          const pct = (isLive && lbNow.dur > 0)
+            ? Math.min(100, (lbNow.elapsed / lbNow.dur) * 100)
+            : (lbNow.hasTrack ? 100 : 0);
+          const spotifyHref = safeSpotifyUrl(lbNow.originUrl, lbNow.title, lbNow.artist);
+          const statusLabel = lbNow.error
+            ? "Offline / Cek user"
+            : (isLive ? "● Playing now" : (lbNow.hasTrack ? formatRelative(lbNow.listenedAt) : "Idle"));
 
           expandedLayer.innerHTML = `
             <div class="music-top">
-              ${cover}
-              <div class="music-meta">
-                <div class="track-title">${escapeHtml(spNow.title)}</div>
-                <div class="track-artist">${escapeHtml(spNow.artist)}</div>
+              <div class="cover-lg" style="background:linear-gradient(135deg,#353070 0%,#eb743b 100%);">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
               </div>
-              <div class="eq ${spNow.isPlaying ? "" : "paused"}">
-                <span style="background:#1db954"></span>
-                <span style="background:#1db954"></span>
-                <span style="background:#1db954"></span>
-                <span style="background:#1db954"></span>
+              <div class="music-meta">
+                <div class="track-title">${escapeHtml(lbNow.title)}</div>
+                <div class="track-artist">${escapeHtml(lbNow.error || lbNow.artist)}</div>
+              </div>
+              <div class="eq ${isLive ? "" : "paused"}">
+                <span style="background:${barColor}"></span>
+                <span style="background:${barColor}"></span>
+                <span style="background:${barColor}"></span>
+                <span style="background:${barColor}"></span>
               </div>
             </div>
             <div class="progress-wrap">
-              <div class="progress-bar" id="progBar">
-                <div class="progress-fill spotify" id="progFill" style="width:${pct}%;"></div>
+              <div class="progress-bar" style="cursor:default;">
+                <div class="progress-fill ${isLive ? "spotify" : "lb-idle"}" id="progFill" style="width:${pct}%;"></div>
               </div>
               <div class="progress-times">
-                <span id="timeCur">${spNow.dur ? fmt(spNow.elapsed) : "0:00"}</span>
-                <span id="timeLeft">${spNow.dur ? `-${fmt(Math.max(0, spNow.dur - spNow.elapsed))}` : "Spotify"}</span>
+                <span id="timeCur">${isLive ? fmt(lbNow.elapsed) : (lbNow.dur ? fmt(lbNow.dur) : "--:--")}</span>
+                <span id="timeLeft">${isLive && lbNow.dur ? `-${fmt(Math.max(0, lbNow.dur - lbNow.elapsed))}` : (lbNow.isPlayingNow ? "Live" : "ListenBrainz")}</span>
               </div>
             </div>
             <div class="music-ctrls">
-              <button class="pick-btn spotify-btn" id="spSetBtn">Spotify ✓</button>
-              ${bottomControls}
+              <button class="pick-btn lb-btn" id="lbSetBtn">LB ✓</button>
+              <span class="status-badge ${isLive ? "live" : ""}" id="lbStatusBadge">${escapeHtml(statusLabel)}</span>
+              <a class="pick-btn spotify-solid" href="${escapeHtml(spotifyHref)}" target="_blank" rel="noopener" id="openSpLink">Buka Spotify ↗</a>
             </div>`;
 
-          expandedLayer.querySelector("#spSetBtn").onclick = (e) => { e.stopPropagation(); openSpotifyModal(); };
+          expandedLayer.querySelector("#lbSetBtn").onclick = (e) => { e.stopPropagation(); openLbModal(); };
           const openLink = expandedLayer.querySelector("#openSpLink");
           if (openLink) openLink.onclick = (e) => { e.stopPropagation(); };
-          if (spCfg.isPremium) {
-            expandedLayer.querySelector("#spPrev").onclick = (e) => { e.stopPropagation(); spotifyCommand("POST", "previous"); };
-            expandedLayer.querySelector("#spNext").onclick = (e) => { e.stopPropagation(); spotifyCommand("POST", "next"); };
-            expandedLayer.querySelector("#spPlay").onclick = (e) => { e.stopPropagation(); spotifyCommand("PUT", spNow.isPlaying ? "pause" : "play"); };
-            expandedLayer.querySelector("#progBar").onclick = (e) => {
-              e.stopPropagation();
-              if (!spNow.dur) return;
-              const rect = e.currentTarget.getBoundingClientRect();
-              const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-              const ms = Math.round(ratio * spNow.dur * 1000);
-              spNow.elapsed = ms / 1000;
-              updateTicks();
-              spotifyCommand("PUT", `seek?position_ms=${ms}`);
-            };
-          }
           return;
         }
 
@@ -1675,7 +1566,7 @@
           </div>
           <div class="music-ctrls">
             <div class="src-pills">
-              <button class="pick-btn spotify-btn" id="spCardBtn">Spotify</button>
+              <button class="pick-btn lb-btn" id="lbCardBtn">ListenBrainz</button>
               <button class="pick-btn" id="pickMusicBtn">${t.isReal ? "MP3" : "+ MP3"}</button>
             </div>
             <div class="music-main-ctrls">
@@ -1693,7 +1584,7 @@
             </div>
           </div>`;
 
-        expandedLayer.querySelector("#spCardBtn").onclick = (e) => { e.stopPropagation(); openSpotifyModal(); };
+        expandedLayer.querySelector("#lbCardBtn").onclick = (e) => { e.stopPropagation(); openLbModal(); };
         expandedLayer.querySelector("#pickMusicBtn").onclick = (e) => { e.stopPropagation(); audioPicker.click(); };
         expandedLayer.querySelector("#prevBtn").onclick = (e) => { e.stopPropagation(); loadTrack(state.trackIdx - 1, true); };
         expandedLayer.querySelector("#nextBtn").onclick = (e) => { e.stopPropagation(); loadTrack(state.trackIdx + 1, true); };
@@ -1803,11 +1694,16 @@
       const pf = document.getElementById("progFill");
       const tc = document.getElementById("timeCur");
       const tl = document.getElementById("timeLeft");
-      if (state.mode === "music" && usingSpotify()) {
+      if (state.mode === "music" && usingListenBrainz()) {
+        const isLive = lbNow.isPlayingNow && lbNow.hasTrack;
         if (pf && tc && tl) {
-          pf.style.width = `${spNow.dur > 0 ? Math.min(100, (spNow.elapsed / spNow.dur) * 100) : 0}%`;
-          tc.textContent = spNow.dur ? fmt(spNow.elapsed) : "0:00";
-          tl.textContent = spNow.dur ? `-${fmt(Math.max(0, spNow.dur - spNow.elapsed))}` : "Spotify";
+          pf.style.width = `${(isLive && lbNow.dur > 0) ? Math.min(100, (lbNow.elapsed / lbNow.dur) * 100) : (lbNow.hasTrack ? 100 : 0)}%`;
+          tc.textContent = isLive ? fmt(lbNow.elapsed) : (lbNow.dur ? fmt(lbNow.dur) : "--:--");
+          tl.textContent = isLive && lbNow.dur ? `-${fmt(Math.max(0, lbNow.dur - lbNow.elapsed))}` : (lbNow.isPlayingNow ? "Live" : "ListenBrainz");
+        }
+        const badge = document.getElementById("lbStatusBadge");
+        if (badge && !lbNow.error && lbNow.hasTrack && !lbNow.isPlayingNow) {
+          badge.textContent = formatRelative(lbNow.listenedAt);
         }
       } else if (state.mode === "music") {
         const t = currentTrack();
@@ -1829,7 +1725,7 @@
 
     function render() {
       applyCalib();
-      updateSpotifyBar();
+      updateLbBar();
       const spec = SPECS[state.mode];
       const exp = state.expanded && state.mode !== "idle";
       const maxW = Math.min(window.innerWidth - 28, 376);
@@ -1849,7 +1745,9 @@
       notchAnchor.classList.toggle("ringing", state.mode === "call" && !state.callAccepted);
       appRoot.classList.toggle("desk-mode", state.deskMode);
 
-      ambientGlow.style.background = (state.mode === "music" && usingSpotify()) ? "#1db954" : spec.glow;
+      ambientGlow.style.background = (state.mode === "music" && usingListenBrainz())
+        ? (lbNow.isPlayingNow ? "#1db954" : "#eb743b")
+        : spec.glow;
       ambientGlow.style.opacity = exp ? "0.46" : (state.mode === "idle" ? "0.10" : "0.28");
 
       renderCompact();
@@ -1930,37 +1828,31 @@
     widthBonusInput.addEventListener("input", () => { calib.widthBonus = Number(widthBonusInput.value); render(); });
     resetCalibBtn.addEventListener("click", () => { calib = { ...DEFAULT_CALIB }; render(); });
 
-    // Spotify Modal Events
-    spOpenBtn.addEventListener("click", openSpotifyModal);
-    spCloseBtn.addEventListener("click", closeSpotifyModal);
-    spModal.addEventListener("click", (e) => { if (e.target === spModal) closeSpotifyModal(); });
-    spCopyUriBtn.addEventListener("click", async () => {
-      const uri = getRedirectUri();
-      try {
-        await navigator.clipboard.writeText(uri);
-        spCopyUriBtn.textContent = "Copied!";
-        setTimeout(() => { spCopyUriBtn.textContent = "Copy"; }, 1400);
-      } catch (_) {
-        showModalMsg("Tahan teks URI di samping lalu pilih Copy.", true);
-      }
+    // ListenBrainz Modal Events
+    lbOpenBtn.addEventListener("click", openLbModal);
+    lbCloseBtn.addEventListener("click", closeLbModal);
+    lbModal.addEventListener("click", (e) => { if (e.target === lbModal) closeLbModal(); });
+    lbSaveBtn.addEventListener("click", saveListenBrainzUser);
+    lbDisconnectBtn.addEventListener("click", disconnectListenBrainz);
+    lbUsernameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); saveListenBrainzUser(); }
     });
-    spConnectBtn.addEventListener("click", startSpotifyLogin);
-    spDisconnectBtn.addEventListener("click", disconnectSpotify);
 
     window.addEventListener("resize", render);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         if (state.deskMode) setWakeLock(true);
-        if (spNow.connected) pollSpotify();
+        if (lbUsername) pollListenBrainz();
       }
     });
 
     // Live 1s ticker
     setInterval(() => {
       updateClock();
-      if (usingSpotify()) {
-        if (spNow.hasTrack && spNow.isPlaying && spNow.elapsed < spNow.dur) {
-          spNow.elapsed = Math.min(spNow.dur, spNow.elapsed + 1);
+      if (usingListenBrainz()) {
+        if (lbNow.hasTrack && lbNow.isPlayingNow) {
+          const est = Math.max(0, (Date.now() - lbNow.startedAt) / 1000);
+          lbNow.elapsed = lbNow.dur > 0 ? Math.min(lbNow.dur, est) : est;
         }
       } else {
         const t = currentTrack();
@@ -1981,8 +1873,10 @@
       updateTicks();
     }, 1000);
 
-    // Spotify poll every 2.5s when connected
-    setInterval(pollSpotify, 2500);
+    // Poll ListenBrainz every 5s when username is set
+    setInterval(() => {
+      if (lbUsername) pollListenBrainz();
+    }, 5000);
 
     // Offline Service Worker
     if ("serviceWorker" in navigator) {
@@ -1990,9 +1884,7 @@
     }
 
     render();
-    handleSpotifyCallback().then(() => {
-      if (spNow.connected) pollSpotify();
-    });
+    if (lbUsername) pollListenBrainz(true);
   </script>
 </body>
 </html>
